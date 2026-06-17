@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaperTrail — Research Paper & Insight Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --border:#2a2f40;
+    --text:#e6e8ef; --muted:#8b91a7; --accent:#e8a35c; --accent2:#6cb2a4;
+    --danger:#d97b7b; --link:#7aa2d8; --chip:#262b3c;
+    --serif:Georgia,'Times New Roman',serif; --sans:'Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+  header{padding:18px 28px 0;border-bottom:1px solid var(--border);background:var(--panel)}
+  header h1{font-family:var(--serif);font-weight:normal;font-size:26px}
+  header h1 em{color:var(--accent);font-style:italic}
+  header p.sub{color:var(--muted);font-size:13px;margin:4px 0 14px}
+  nav{display:flex;gap:4px}
+  nav button{background:none;border:none;color:var(--muted);padding:10px 16px;font-size:14px;cursor:pointer;border-bottom:2px solid transparent}
+  nav button.active{color:var(--text);border-bottom-color:var(--accent)}
+  nav button:hover{color:var(--text)}
+  main{max-width:1100px;margin:0 auto;padding:24px 28px 80px}
+  .view{display:none}.view.active{display:block}
+  h2{font-family:var(--serif);font-weight:normal;font-size:20px;margin-bottom:14px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px}
+  .searchbar{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  input[type=text],input[type=password],textarea,select{
+    background:var(--panel2);border:1px solid var(--border);color:var(--text);
+    border-radius:6px;padding:9px 12px;font-size:14px;font-family:var(--sans)}
+  input:focus,textarea:focus{outline:1px solid var(--accent)}
+  .searchbar input{flex:1;min-width:220px}
+  button.btn{background:var(--accent);color:#1a1408;border:none;border-radius:6px;
+    padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  button.btn:hover{filter:brightness(1.1)}
+  button.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border);font-weight:normal}
+  button.btn.small{padding:5px 10px;font-size:12px}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:12px}
+  .card h3{font-size:15px;font-weight:600;line-height:1.4;margin-bottom:4px}
+  .card h3 a{color:var(--text);text-decoration:none}
+  .card h3 a:hover{color:var(--link)}
+  .meta{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .abstract{font-size:13px;color:#b9bdcc;line-height:1.55;max-height:80px;overflow:hidden;position:relative}
+  .abstract.open{max-height:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--chip);border-radius:12px;padding:2px 10px;font-size:11px;color:var(--muted)}
+  .chip.match{background:#2c3a2e;color:#9fd49b}
+  .chip.src{color:var(--accent2)}
+  .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+  .status{color:var(--muted);font-size:13px;padding:8px 2px}
+  .status.err{color:var(--danger)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center}
+  .stat .num{font-size:30px;font-family:var(--serif);color:var(--accent)}
+  .stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+  .barrow{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12px}
+  .barrow .lab{width:140px;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barrow .bar{height:14px;background:var(--accent2);border-radius:3px;min-width:2px}
+  .barrow .bar.gap{background:var(--danger)}
+  .barrow .bar.yr{background:var(--accent)}
+  .barrow .val{color:var(--muted)}
+  .note{background:var(--panel2);border-left:3px solid var(--accent2);border-radius:0 6px 6px 0;padding:8px 12px;margin:6px 0;font-size:13px;line-height:1.5;position:relative}
+  .note.gap{border-left-color:var(--danger)}
+  .note.mastered{border-left-color:#8bd17c}
+  .note.confused,.note.problem{border-left-color:var(--danger)}
+  .note.exploring{border-left-color:#d6c36b}
+  .note .del{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px}
+  .note .ts{color:var(--muted);font-size:10px;display:block;margin-top:3px}
+  .addnote{display:flex;gap:8px;margin-top:8px}
+  .addnote textarea{flex:1;min-height:40px;resize:vertical}
+  .guide{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+  .guide-log{max-height:220px;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+  .guide-msg{padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.45;max-width:86%}
+  .guide-msg.bot{background:var(--panel2);border:1px solid var(--border);align-self:flex-start}
+  .guide-msg.user{background:#2c3a2e;color:#dff1dc;align-self:flex-end}
+  .guide-input{display:flex;gap:8px;align-items:flex-end}
+  .guide-input textarea{flex:1;min-height:42px;resize:vertical}
+  .guide-slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .guide-slots .chip.missing{border:1px solid var(--danger);color:#e7b0b0}
+  .subnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+  .subnav button{background:var(--panel);border:1px solid var(--border);border-radius:999px;color:var(--muted);padding:8px 14px;font-size:13px;cursor:pointer;font-weight:500}
+  .subnav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .subview{display:none}.subview.active{display:block}
+  .context-form{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:start;margin-bottom:14px}
+  .context-form textarea{min-height:72px;resize:vertical}
+  .context-item{border-left-color:var(--accent)}
+  .context-item.method{border-left-color:var(--accent2)}
+  .context-item.decision{border-left-color:#b69cff}
+  .context-item.question{border-left-color:var(--danger)}
+  .context-item.experience{border-left-color:#d6c36b}
+  .context-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  .context-list{max-height:560px;overflow:auto;padding-right:4px}
+  .context-filter{width:100%;margin-bottom:10px}
+  @media(max-width:820px){.context-form,.context-grid{grid-template-columns:1fr}.context-form button{width:max-content}}
+  .section-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 6px}
+  .summary{background:#20283a;border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:8px}
+  .summary .tag{font-size:10px;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em}
+  .related{font-size:13px;margin:4px 0;line-height:1.5}
+  .related a{color:var(--link);cursor:pointer;text-decoration:none}
+  .related .why{color:var(--muted)}
+  canvas#graph{width:100%;height:520px;background:var(--panel);border:1px solid var(--border);border-radius:8px;cursor:grab}
+  .legend{font-size:12px;color:var(--muted);margin-top:8px}
+  .settings-row{margin-bottom:18px;max-width:560px}
+  .settings-row label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  .settings-row input{width:100%}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;
+    max-width:760px;width:92%;padding:24px;max-height:86vh;overflow-y:auto}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  .kw{display:inline-block;background:var(--chip);border-radius:12px;padding:3px 10px;margin:3px;font-size:12px}
+  .kw b{color:var(--accent)}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:40px 0;font-style:italic}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:820px){.twocol{grid-template-columns:1fr}}
+  .banner{background:#2c2a20;border:1px solid #4a4430;border-radius:8px;padding:10px 14px;font-size:13px;color:#d8cfa8;margin-bottom:16px;line-height:1.5}
+  /* figures & annotation */
+  .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+  .fig{background:var(--panel2);border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer}
+  .fig:hover{border-color:var(--accent)}
+  .fig img{width:100%;display:block;background:#fff}
+  .figcap{font-size:11px;color:var(--muted);padding:4px 6px}
+  #pdfDialog,#annoDialog{max-width:980px}
+  .pdfpage{position:relative;margin:14px 0;user-select:none}
+  .pdfpage canvas{width:100%;border:1px solid var(--border);border-radius:4px;cursor:crosshair;display:block}
+  .pdfpage .sel{position:absolute;border:2px dashed var(--accent);background:rgba(232,163,92,.15);pointer-events:none;display:none}
+  .pdfpage .pagebtn{position:absolute;top:6px;right:6px}
+  .pageno{font-size:11px;color:var(--muted);margin-top:2px}
+  .pdf-capture-tools{display:grid;grid-template-columns:130px 1fr 1.2fr 120px;gap:8px;margin:10px 0;align-items:start}
+  .pdf-capture-tools input,.pdf-capture-tools textarea,.pdf-capture-tools select{width:100%}
+  .pdf-capture-tools textarea{min-height:40px;resize:vertical}
+  @media(max-width:820px){.pdf-capture-tools{grid-template-columns:1fr}}
+  #annoCanvas{width:100%;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:crosshair;touch-action:none;display:block;margin-top:10px}
+  .annotools{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .annotools input[type=color]{width:36px;height:30px;padding:1px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);cursor:pointer}
+  .anno-signal{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+
+  /* PaperTrail visual refresh inspired by the provided document workspace CSS */
+  :root{
+    --bg:#e4f2e8; --panel:#ffffff; --panel2:#f5faf7; --border:#d6e8de;
+    --text:#1a2e25; --muted:#6a8c7e; --accent:#2a5c45; --accent2:#4a7fa5;
+    --danger:#e05050; --link:#2a5c45; --chip:#eaf4ee;
+    --serif:'Inter',system-ui,-apple-system,sans-serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+    --shadow-xs:0 1px 3px rgba(42,92,69,.06);
+    --shadow-sm:0 2px 8px rgba(42,92,69,.08);
+    --shadow-md:0 4px 16px rgba(42,92,69,.10);
+  }
+  body{font-weight:400;line-height:1.5}
+  header{background:var(--panel);box-shadow:var(--shadow-xs);border-bottom:1px solid var(--border);padding:20px 32px 0}
+  header h1{font-family:var(--sans);font-size:30px;font-weight:600;letter-spacing:0;color:var(--text)}
+  header h1 em{color:var(--accent);font-style:normal}
+  header p.sub{color:var(--muted);font-size:13px;margin:5px 0 16px}
+  nav{gap:8px;overflow-x:auto}
+  nav button{border-radius:999px 999px 0 0;padding:10px 16px;font-weight:500;color:var(--muted)}
+  nav button.active{background:var(--chip);color:var(--accent);border-bottom-color:var(--accent)}
+  main{max-width:1180px}
+  h2{font-family:var(--sans);font-size:24px;font-weight:600;color:var(--text)}
+  input[type=text],input[type=password],textarea,select{
+    background:var(--panel);border:1.5px solid var(--border);border-radius:12px;color:var(--text);
+    box-shadow:var(--shadow-xs)
+  }
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(42,92,69,.12)}
+  button.btn{background:var(--accent);color:#fff;border-radius:999px;padding:10px 18px;box-shadow:var(--shadow-sm);font-weight:500}
+  button.btn:hover{filter:none;background:#224d3a;box-shadow:var(--shadow-md)}
+  button.btn.secondary{background:#d6eae0;color:var(--accent);border:1px solid var(--border);box-shadow:none}
+  button.btn.secondary:hover{background:#c9e0d3}
+  button.btn.small{padding:7px 12px;font-size:12px}
+  .card,.guide,.stat,dialog{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-sm)}
+  .card{padding:18px 20px;margin-bottom:14px}
+  .card h3{font-size:15px;font-weight:600}
+  .abstract{color:#3a5248}
+  .meta,.hint,.status{color:var(--muted)}
+  .banner{background:#eaf4ee;border-color:#d6e8de;color:#3a5248;border-radius:16px;box-shadow:var(--shadow-xs)}
+  .chip,.kw{background:var(--chip);border:1px solid var(--border);border-radius:999px;color:#3a5248;font-weight:500}
+  .chip.match{background:#d6eae0;color:var(--accent);border-color:#c6dece}
+  .chip.src,.summary .tag,.kw b{color:var(--accent)}
+  .note{background:var(--panel2);border-left-width:4px;border-radius:0 12px 12px 0}
+  .summary{background:var(--panel2);border:1px solid var(--border);border-radius:12px}
+  .fig,.pdfpage canvas,#annoCanvas,canvas#graph{border-color:var(--border);border-radius:12px;box-shadow:var(--shadow-xs)}
+  #pdfDialog,#annoDialog,#paperDialog{background:var(--panel);color:var(--text)}
+  .guide-msg.bot{background:var(--panel2);border-color:var(--border)}
+  .guide-msg.user{background:var(--accent);color:#fff}
+  .barrow .bar{background:var(--accent);border-radius:999px}
+  .barrow .bar.gap{background:var(--danger)}
+  .barrow .bar.yr{background:#e8a022}
+  dialog::backdrop{background:rgba(26,46,37,.32);backdrop-filter:blur(2px)}
+  .writing-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:18px;align-items:start}
+  .writer-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-sm);padding:16px}
+  .writer-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+  #reportDraft{width:100%;min-height:620px;resize:vertical;line-height:1.7;font-size:15px;background:#fff}
+  .evidence-list{max-height:720px;overflow:auto;padding-right:4px}
+  .evidence-item{background:var(--panel2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .evidence-item.gap,.evidence-item.problem{border-left-color:var(--danger)}
+  .evidence-item.method,.evidence-item.context{border-left-color:var(--accent2)}
+  .evidence-item .quote{font-size:13px;line-height:1.5;color:var(--text);margin:5px 0}
+  .evidence-item .source{font-size:11px;color:var(--muted)}
+  @media(max-width:920px){.writing-layout{grid-template-columns:1fr}#reportDraft{min-height:460px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Paper<em>Trail</em></h1>
+  <p class="sub">Track papers, capture insights &amp; research gaps — the app learns your interests as you write.</p>
+  <nav>
+    <button data-view="papers" class="active">Papers <span id="libCount"></span></button>
+    <button data-view="knowledge">Knowledge</button>
+    <button data-view="writing">Writing</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- PAPERS -->
+<section class="view active" id="view-papers">
+  <div class="subnav" data-group="papers">
+    <button data-subview="discover" class="active">Discover</button>
+    <button data-subview="library">Library</button>
+    <button data-subview="connections">Connections</button>
+  </div>
+  <div class="subview active" id="subview-discover">
+  <h2>Discover papers</h2>
+  <div class="banner">Google Scholar offers no public API, so search runs against <b>Semantic Scholar</b>, <b>OpenAlex</b>, <b>Crossref</b> and <b>arXiv</b> — together they index most of the literature Google Scholar covers. Results are ranked by relevance to <i>your</i> research profile, learned from the insights and gaps you write.</div>
+  <div class="guide">
+    <div class="flex-between">
+      <strong>Guided paper search</strong>
+      <button class="btn small secondary" id="guideResetBtn">Reset</button>
+    </div>
+    <div class="hint">Answer the questions. The guide keeps asking until it has enough scope to search well.</div>
+    <div class="guide-slots" id="guideSlots"></div>
+    <div class="guide-log" id="guideLog"></div>
+    <div class="guide-input">
+      <textarea id="guideInput" placeholder="Describe what you are looking for, or answer the current question..."></textarea>
+      <button class="btn small" id="guideSendBtn">Send</button>
+      <button class="btn small secondary" id="guideSearchBtn" disabled>Search</button>
+    </div>
+  </div>
+  <div class="searchbar">
+    <input type="text" id="q" placeholder="e.g. graph neural networks for traffic forecasting" />
+    <select id="source">
+      <option value="semanticscholar">Semantic Scholar</option>
+      <option value="openalex">OpenAlex</option>
+      <option value="crossref">Crossref</option>
+      <option value="arxiv">arXiv</option>
+      <option value="all">All sources</option>
+    </select>
+    <button class="btn" id="searchBtn">Search</button>
+  </div>
+  <div class="status" id="searchStatus"></div>
+  <div id="results"></div>
+</div>
+</section>
+
+<!-- LIBRARY -->
+<section class="subview" id="subview-library">
+  <div class="flex-between">
+    <h2>Your library</h2>
+    <input type="text" id="libFilter" placeholder="filter library…" />
+  </div>
+  <div id="library"></div>
+</section>
+
+<!-- CONNECTIONS -->
+<section class="subview" id="subview-connections">
+  <h2>Paper connections</h2>
+  <p class="hint">Papers are linked when their content + your notes are similar (TF-IDF cosine). Drag nodes to rearrange, click a node to open the paper.</p>
+  <canvas id="graph"></canvas>
+  <div class="legend">● node size = number of insights/gaps you wrote &nbsp;·&nbsp; line thickness = similarity strength</div>
+</section>
+
+<!-- CONTEXT -->
+<section class="subview" id="subview-context">
+  <h2>Research context</h2>
+  <p class="hint">Capture durable knowledge that lives above individual papers: methodological lessons, hard-won experience, decisions, open questions and synthesis notes. These entries feed the research profile, topic mastery and dashboard.</p>
+  <div class="context-form">
+    <select id="contextKind">
+      <option value="insight">Synthesis insight</option>
+      <option value="method">Method learned</option>
+      <option value="experience">Experience note</option>
+      <option value="decision">Decision made</option>
+      <option value="question">Open question</option>
+    </select>
+    <textarea id="contextText" placeholder="What should future-you remember?"></textarea>
+    <button class="btn" id="addContextBtn">Add</button>
+  </div>
+  <div class="context-grid">
+    <div>
+      <div class="section-label flex-between"><span>Accumulated context</span><span id="contextCount" class="hint"></span></div>
+      <input type="text" id="contextFilter" class="context-filter" placeholder="filter context..." />
+      <div id="contextList" class="context-list"></div>
+    </div>
+    <div>
+      <div class="section-label">Context themes</div>
+      <div id="contextThemes"></div>
+      <div class="section-label">Practice ledger</div>
+      <div id="contextLedger"></div>
+      <div class="section-label">Recent passive signals</div>
+      <div id="passiveSignals"></div>
+    </div>
+  </div>
+</section>
+
+<!-- KNOWLEDGE -->
+<section class="view" id="view-knowledge">
+  <div class="subnav" data-group="knowledge">
+    <button data-subview="context">Context</button>
+    <button data-subview="map" class="active">Map</button>
+    <button data-subview="dashboard">Dashboard</button>
+  </div>
+  <div class="subview active" id="subview-map">
+  <h2>Knowledge map</h2>
+  <p class="hint">The app estimates which topics you have <b>understood</b> from how you engage: writing insights counts most, critiquing gaps and annotating figures count too, while merely saving a paper only counts as exposure. Correct it any time with the ✓/✕ buttons — readiness checks and gap suggestions use this map.</p>
+  <div class="twocol">
+    <div>
+      <div class="section-label">Topic mastery</div>
+      <div id="topicList"></div>
+    </div>
+    <div>
+      <div class="section-label flex-between"><span>Auto-generated research gap candidates</span>
+        <button class="btn small" id="genBtn" onclick="generateGaps()">⚡ Generate</button></div>
+      <div class="hint">Built from underexplored topic intersections in your library and the gap notes you keep repeating${''}.</div>
+      <div id="genGaps"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="subview" id="subview-dashboard">
+  <h2>Quantitative dashboard</h2>
+  <div class="grid" id="stats"></div>
+  <div class="twocol">
+    <div>
+      <div class="section-label">What the algorithm has learned — your top research themes</div>
+      <div class="hint">Weights grow from explicit notes first, then lightly from searches, opens, saves, filters and other passive research signals. New search results are scored against this profile.</div>
+      <div id="profileKw"></div>
+      <div class="section-label">Papers by year</div>
+      <div id="yearChart"></div>
+    </div>
+    <div>
+      <div class="section-label">Recurring gap themes (from your gap notes)</div>
+      <div id="gapKw"></div>
+      <div class="section-label">Notes activity (last 12 weeks)</div>
+      <div id="activityChart"></div>
+      <div class="section-label">Most connected papers</div>
+      <div id="hubs"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WRITING -->
+<section class="view" id="view-writing">
+  <div class="flex-between">
+    <h2>Write report</h2>
+    <div>
+      <button class="btn small secondary" id="refreshWritingBtn">Refresh evidence</button>
+      <button class="btn small" id="generateReportBtn">Generate outline</button>
+    </div>
+  </div>
+  <p class="hint">Use knowledge, insights, gaps, PDF highlights, text annotations and context from previous sessions to start a report. Insert evidence snippets into the draft, then edit freely.</p>
+  <div class="writing-layout">
+    <div class="writer-panel">
+      <div class="writer-toolbar">
+        <input type="text" id="reportTitle" placeholder="Report title or research question..." style="flex:1;min-width:240px">
+        <select id="reportType">
+          <option value="literature review">Literature review</option>
+          <option value="research proposal">Research proposal</option>
+          <option value="evidence brief">Evidence brief</option>
+          <option value="methods memo">Methods memo</option>
+        </select>
+        <button class="btn small secondary" id="saveReportBtn">Save draft</button>
+        <button class="btn small secondary" id="exportReportBtn">Export markdown</button>
+      </div>
+      <textarea id="reportDraft" placeholder="Generate an outline, insert evidence, or start writing here..."></textarea>
+    </div>
+    <aside class="writer-panel">
+      <div class="section-label flex-between"><span>Reusable evidence</span><span id="evidenceCount" class="hint"></span></div>
+      <input type="text" id="evidenceFilter" placeholder="filter evidence..." style="width:100%;margin-bottom:10px">
+      <div id="evidenceList" class="evidence-list"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings">
+  <h2>Settings</h2>
+  <div class="settings-row">
+    <label>Anthropic API key (optional — enables AI summaries &amp; smart interlinking via Claude; stored only in this browser)</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-…" />
+  </div>
+  <div class="settings-row">
+    <button class="btn" id="saveSettings">Save settings</button>
+    <button class="btn secondary" id="exportBtn">Export data (JSON)</button>
+    <button class="btn secondary" id="importBtn">Import data</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+  <p class="hint">Without an API key the app still works fully: summaries fall back to extractive summarisation and interlinking uses TF-IDF similarity. With a key, Claude (<code>claude-opus-4-8</code>) writes the summary and explains <i>why</i> papers connect.</p>
+</section>
+
+</main>
+
+<dialog id="paperDialog"></dialog>
+<dialog id="pdfDialog"></dialog>
+<dialog id="annoDialog"></dialog>
+<input type="file" id="figFile" accept="image/*" style="display:none">
+<input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none">
+
+<script>
+'use strict';
+/* ============ state ============ */
+const LS_KEY='scholar_trail_v1';
+let state = load();
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(LS_KEY)); if(s&&s.papers) return migrateState(s); }catch(e){}
+  return migrateState({papers:[], settings:{apiKey:''}});
+}
+function migrateState(s){
+  s.papers=s.papers||[];
+  s.context=s.context||[];
+  s.interactions=s.interactions||[];
+  s.report=s.report||{title:'',type:'literature review',draft:''};
+  s.settings=s.settings||{apiKey:''};
+  return s;
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ alert('Browser storage is full — export your data (Settings) and delete some figures to free space.'); }
+  updateLibCount();
+}
+function updateLibCount(){ document.getElementById('libCount').textContent = state.papers.length?`(${state.papers.length})`:''; }
+updateLibCount();
+
+/* ============ text utils ============ */
+const STOP=new Set(('a an and are as at be by for from has have in is it its of on or that the this to was were will with we our their which using use used based can not new also more these those between than each may such paper papers study studies results approach method methods proposed however show shown two one model models data set sets via both over under after before during high low large small first second different many several three within across due i ii iii et al fig table eg ie about into out only most some other when where while what how who whom they them his her you your if then else among against further still through per very there here case cases work works well does did done do').split(' '));
+function tokenize(t){
+  return (t||'').toLowerCase().replace(/[^a-z0-9\- ]+/g,' ').split(/\s+/)
+    .filter(w=>w.length>2 && !STOP.has(w) && !/^\d+$/.test(w));
+}
+function termFreq(tokens){ const m={}; tokens.forEach(t=>m[t]=(m[t]||0)+1); return m; }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function paperText(p){
+  return [p.title,p.abstract,(p.tldr||''),
+    ...(p.textAnnotations||[]).flatMap(n=>[n.quote,n.note,n.kind,(n.tags||[]).join(' ')]),
+    ...(p.insights||[]).map(n=>n.text), ...(p.gaps||[]).map(n=>n.text)].join(' ');
+}
+function contextText(){
+  return (state.context||[]).map(c=>c.text).join(' ');
+}
+function trimInteractions(){
+  const cutoff=Date.now()-180*24*3600e3;
+  state.interactions=(state.interactions||[]).filter(x=>x.ts>=cutoff).slice(-1200);
+}
+function logInteraction(type, data){
+  state.interactions=state.interactions||[];
+  state.interactions.push({type,ts:Date.now(),...(data||{})});
+  trimInteractions();
+  save();
+}
+function interactionText(x){
+  if(x.text) return x.text;
+  if(x.paperId){
+    const p=state.papers.find(p=>p.id===x.paperId);
+    if(p) return [p.title,p.abstract].join(' ');
+  }
+  return '';
+}
+function signalMasteryWeight(sig){
+  return {mastered:5,exploring:2.5,confused:-2.5,problem:-3.5}[sig]??1;
+}
+function signalProblemWeight(sig){
+  return {problem:5,confused:4,exploring:1,mastered:-1}[sig]??0;
+}
+
+/* ============ the learning profile ============ */
+/* Builds a weighted keyword profile from the user's writing.
+   Insight/gap text weighs most — that's what the user actively thinks about. */
+function buildProfile(){
+  const w={};
+  const add=(text,weight)=>{ for(const t of tokenize(text)) w[t]=(w[t]||0)+weight; };
+  for(const p of state.papers){
+    (p.insights||[]).forEach(n=>add(n.text,n.signal==='confused'||n.signal==='problem'?2.5:4));
+    (p.gaps||[]).forEach(n=>add(n.text,n.signal==='mastered'?2:4));
+    (p.textAnnotations||[]).forEach(n=>add((n.quote||'')+' '+(n.note||'')+' '+(n.kind||'')+' '+((n.tags||[]).join(' ')), n.signal==='mastered'?4:3));
+    (p.figures||[]).forEach(f=>{
+      add(f.caption,2);
+      (f.annotations||[]).forEach(a=>add(a.text||f.caption||f.label, a.signal==='mastered'?3:2));
+    });
+    add(p.title,2);
+    add(p.abstract,0.5);
+  }
+  for(const c of state.context||[]){
+    const weight = c.kind==='decision'?5 : c.kind==='experience'?4.5 : c.kind==='method'?4 : c.kind==='question'?3.5 : 4;
+    add(c.text, weight);
+  }
+  for(const x of state.interactions||[]){
+    const ageDays=(Date.now()-x.ts)/864e5;
+    const decay=Math.max(0.25,1-ageDays/180);
+    const weight={
+      search:0.45,
+      guided_search_answer:0.7,
+      result_open:0.6,
+      paper_open:0.8,
+      library_filter:0.35,
+      view_context:0.2,
+      view_knowledge:0.2,
+      gap_generate:0.5,
+      note_added:1.2,
+      context_added:1.2,
+      figure_added:0.7,
+      annotate_figure:0.7,
+      text_annotated:1.0,
+      pdf_highlight:1.0,
+      paper_saved:1.2
+    }[x.type]||0.25;
+    add(interactionText(x), weight*decay);
+  }
+  return w;
+}
+function profileTop(n,sourceFilter){
+  let w;
+  if(sourceFilter==='gaps'){
+    w={};
+    for(const p of state.papers) (p.gaps||[]).forEach(nt=>{ for(const t of tokenize(nt.text)) w[t]=(w[t]||0)+1; });
+  } else if(sourceFilter==='context'){
+    w={};
+    for(const c of state.context||[]) for(const t of tokenize(c.text)) w[t]=(w[t]||0)+1;
+  } else if(sourceFilter==='interactions'){
+    w={};
+    for(const x of state.interactions||[]) for(const t of tokenize(interactionText(x))) w[t]=(w[t]||0)+1;
+  } else w=buildProfile();
+  return Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,n);
+}
+/* Score a candidate paper 0-100 against the learned profile */
+function relevanceScore(p, profile){
+  profile = profile||buildProfile();
+  const topSum=Object.values(profile).sort((a,b)=>b-a).slice(0,25).reduce((a,b)=>a+b,0);
+  if(!topSum) return null; // nothing learned yet
+  const toks=new Set(tokenize(p.title+' '+(p.abstract||'')));
+  let s=0; toks.forEach(t=>{ if(profile[t]) s+=profile[t]; });
+  // saturating curve: distinguishes strong vs. weak matches without pinning at 100
+  return Math.round(100*(1-Math.exp(-2.2*s/topSum)));
+}
+
+/* ============ TF-IDF similarity & links ============ */
+function buildVectors(){
+  const docs=state.papers.map(p=>tokenize(paperText(p)));
+  const df={}; const N=docs.length||1;
+  docs.forEach(toks=>{ new Set(toks).forEach(t=>df[t]=(df[t]||0)+1); });
+  return docs.map(toks=>{
+    const tf=termFreq(toks), v={}; let norm=0;
+    for(const t in tf){ const x=(1+Math.log(tf[t]))*Math.log(1+N/df[t]); v[t]=x; norm+=x*x; }
+    norm=Math.sqrt(norm)||1;
+    for(const t in v) v[t]/=norm;
+    return v;
+  });
+}
+function cosine(a,b){ let s=0; const [sm,lg]=Object.keys(a).length<Object.keys(b).length?[a,b]:[b,a];
+  for(const t in sm) if(lg[t]) s+=sm[t]*lg[t]; return s; }
+function computeLinks(threshold=0.14){
+  const vecs=buildVectors(), links=[];
+  for(let i=0;i<vecs.length;i++)
+    for(let j=i+1;j<vecs.length;j++){
+      const s=cosine(vecs[i],vecs[j]);
+      if(s>threshold) links.push({a:i,b:j,w:s});
+    }
+  return links;
+}
+function relatedTo(idx,limit=5){
+  const vecs=buildVectors(), out=[];
+  for(let j=0;j<vecs.length;j++) if(j!==idx){
+    const s=cosine(vecs[idx],vecs[j]);
+    if(s>0.08) out.push({j,s});
+  }
+  return out.sort((a,b)=>b.s-a.s).slice(0,limit);
+}
+
+/* ============ scholarly API adapters ============ */
+/* Some APIs (arXiv) send no CORS headers, and Semantic Scholar's rate-limit
+   responses lack them too — fall back to a public CORS relay when a direct
+   browser fetch is blocked. */
+async function fetchMaybeProxy(url){
+  try{
+    const r=await fetch(url);
+    if(r.status===401||r.status===403||r.status>=500)
+      return await fetch('https://corsproxy.io/?url='+encodeURIComponent(url));
+    return r;
+  }
+  catch(e){
+    return await fetch('https://corsproxy.io/?url='+encodeURIComponent(url));
+  }
+}
+async function fetchPdfBuffer(url){
+  const candidates=[
+    {name:'direct',url},
+    {name:'corsproxy.io',url:'https://corsproxy.io/?url='+encodeURIComponent(url)},
+    {name:'allorigins',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(url)},
+    {name:'isomorphic-git CORS proxy',url:'https://cors.isomorphic-git.org/'+url}
+  ];
+  const errors=[];
+  for(const c of candidates){
+    try{
+      const r=await fetch(c.url,{cache:'no-store'});
+      if(!r.ok){ errors.push(c.name+' HTTP '+r.status); continue; }
+      const buf=await r.arrayBuffer();
+      const head=new TextDecoder('latin1').decode(buf.slice(0,80));
+      if(!head.includes('%PDF')){
+        errors.push(c.name+' returned non-PDF content');
+        continue;
+      }
+      return buf;
+    }catch(e){ errors.push(c.name+' '+e.message); }
+  }
+  throw new Error(errors.join(' | '));
+}
+async function searchSemanticScholar(q){
+  const u=`https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(q)}&limit=20&fields=title,abstract,year,venue,authors,externalIds,citationCount,url,tldr`;
+  const r=await fetchMaybeProxy(u);
+  if(r.status===429) throw new Error('Semantic Scholar is rate-limiting (try again in ~1 min)');
+  if(!r.ok) throw new Error('Semantic Scholar: HTTP '+r.status);
+  const d=await r.json();
+  return (d.data||[]).map(x=>({
+    id:'s2:'+x.paperId, title:x.title, year:x.year, venue:x.venue||'',
+    authors:(x.authors||[]).map(a=>a.name), abstract:x.abstract||'',
+    tldr:x.tldr?.text||'', url:x.url, doi:x.externalIds?.DOI||'',
+    citations:x.citationCount??null, source:'Semantic Scholar'
+  }));
+}
+function deinvert(inv){ // OpenAlex abstract_inverted_index → text
+  if(!inv) return ''; const arr=[];
+  for(const w in inv) for(const pos of inv[w]) arr[pos]=w;
+  return arr.join(' ');
+}
+async function searchOpenAlex(q){
+  const u=`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=20`;
+  const r=await fetch(u); if(!r.ok) throw new Error('OpenAlex: HTTP '+r.status);
+  const d=await r.json();
+  return (d.results||[]).map(x=>({
+    id:'oa:'+x.id.split('/').pop(), title:x.display_name, year:x.publication_year,
+    venue:x.primary_location?.source?.display_name||'',
+    authors:(x.authorships||[]).slice(0,8).map(a=>a.author?.display_name).filter(Boolean),
+    abstract:deinvert(x.abstract_inverted_index), tldr:'',
+    url:x.primary_location?.landing_page_url||x.id, doi:(x.doi||'').replace('https://doi.org/',''),
+    citations:x.cited_by_count??null, source:'OpenAlex'
+  }));
+}
+async function searchCrossref(q){
+  const u=`https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=20&select=title,abstract,author,issued,container-title,DOI,is-referenced-by-count,URL`;
+  const r=await fetch(u); if(!r.ok) throw new Error('Crossref: HTTP '+r.status);
+  const d=await r.json();
+  return (d.message?.items||[]).filter(x=>x.title?.[0]).map(x=>({
+    id:'cr:'+x.DOI, title:x.title[0], year:x.issued?.['date-parts']?.[0]?.[0]||null,
+    venue:x['container-title']?.[0]||'',
+    authors:(x.author||[]).slice(0,8).map(a=>[a.given,a.family].filter(Boolean).join(' ')),
+    abstract:(x.abstract||'').replace(/<[^>]+>/g,' ').trim(), tldr:'',
+    url:x.URL||('https://doi.org/'+x.DOI), doi:x.DOI,
+    citations:x['is-referenced-by-count']??null, source:'Crossref'
+  }));
+}
+async function searchArxiv(q){
+  const u=`https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(q)}&start=0&max_results=20`;
+  const r=await fetchMaybeProxy(u); if(!r.ok) throw new Error('arXiv: HTTP '+r.status);
+  const xml=new DOMParser().parseFromString(await r.text(),'text/xml');
+  return [...xml.querySelectorAll('entry')].map(e=>{
+    const g=t=>e.querySelector(t)?.textContent?.trim()||'';
+    const idUrl=g('id');
+    return {
+      id:'ax:'+idUrl.split('/abs/')[1], title:g('title').replace(/\s+/g,' '),
+      year:+(g('published').slice(0,4))||null, venue:'arXiv',
+      authors:[...e.querySelectorAll('author name')].map(n=>n.textContent),
+      abstract:g('summary').replace(/\s+/g,' '), tldr:'', url:idUrl, doi:'',
+      citations:null, source:'arXiv'
+    };
+  });
+}
+const SOURCES={semanticscholar:searchSemanticScholar,openalex:searchOpenAlex,crossref:searchCrossref,arxiv:searchArxiv};
+
+/* ============ Claude (optional AI layer) ============ */
+async function callClaude(prompt, maxTokens=1500){
+  const key=state.settings.apiKey;
+  if(!key) throw new Error('no-key');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'content-type':'application/json',
+      'x-api-key':key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-opus-4-8',
+      max_tokens:maxTokens,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  if(!r.ok){ const t=await r.text(); throw new Error('Claude API '+r.status+': '+t.slice(0,200)); }
+  const d=await r.json();
+  return d.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+/* Extractive fallback summary: pick the 3 sentences that best match the doc's own term frequencies */
+function extractiveSummary(p){
+  const text=(p.abstract||p.tldr||'').trim();
+  if(!text) return 'No abstract available to summarise.';
+  const sents=text.match(/[^.!?]+[.!?]+/g)||[text];
+  if(sents.length<=3) return text;
+  const tf=termFreq(tokenize(text));
+  const scored=sents.map((s,i)=>({i,s,score:tokenize(s).reduce((a,t)=>a+(tf[t]||0),0)/Math.sqrt(tokenize(s).length||1)}));
+  return scored.sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.i-b.i).map(x=>x.s.trim()).join(' ');
+}
+/* AI summarize + interlink a paper against the existing library */
+async function aiSummarizeAndLink(p){
+  const idx=state.papers.indexOf(p);
+  const neighbors=relatedTo(idx,8).map(({j,s})=>({j,s,p:state.papers[j]}));
+  if(!state.settings.apiKey){
+    p.summary=extractiveSummary(p);
+    p.connections=neighbors.slice(0,5).map(n=>({id:n.p.id,why:`content similarity ${(n.s*100).toFixed(0)}%`}));
+    p.aiGenerated=false; save(); return;
+  }
+  const ctx=neighbors.map((n,i)=>`[${i}] "${n.p.title}" (${n.p.year||'n.d.'}) — ${(n.p.abstract||'').slice(0,400)}`).join('\n');
+  const notes=[...(p.insights||[]).map(n=>'INSIGHT: '+n.text),...(p.gaps||[]).map(n=>'GAP: '+n.text)].join('\n');
+  const prompt=`You are helping a researcher maintain a literature-tracking system.
+
+NEW PAPER:
+Title: ${p.title}
+Year: ${p.year||'unknown'}  Venue: ${p.venue||'unknown'}
+Abstract: ${(p.abstract||p.tldr||'(none)').slice(0,1500)}
+${notes?'\nResearcher notes on this paper:\n'+notes:''}
+
+EXISTING PAPERS IN THE RESEARCHER'S LIBRARY (indexed):
+${ctx||'(library is otherwise empty)'}
+
+Reply with ONLY valid JSON, no markdown fence:
+{"summary":"3-4 sentence summary of the new paper focused on contribution, method and limitations",
+ "connections":[{"index":0,"relationship":"one sentence on how the new paper relates to that library paper (builds on / contradicts / shares method / addresses its gap ...)"}]}
+Include at most 4 connections and only genuinely related papers (empty array is fine).`;
+  const raw=await callClaude(prompt);
+  const m=raw.match(/\{[\s\S]*\}/);
+  const parsed=JSON.parse(m?m[0]:raw);
+  p.summary=parsed.summary;
+  p.connections=(parsed.connections||[]).filter(c=>neighbors[c.index]).map(c=>({id:neighbors[c.index].p.id,why:c.relationship}));
+  p.aiGenerated=true; save();
+}
+
+/* ============ views / rendering ============ */
+const views=['papers','knowledge','writing','settings'];
+const subviews={
+  papers:['discover','library','connections'],
+  knowledge:['map','context','dashboard']
+};
+const activeSub={papers:'discover',knowledge:'map'};
+function moveSubviewGroups(){
+  const papers=document.getElementById('view-papers');
+  const knowledge=document.getElementById('view-knowledge');
+  ['subview-library','subview-connections'].forEach(id=>{ const el=document.getElementById(id); if(el) papers.appendChild(el); });
+  ['subview-context','subview-dashboard'].forEach(id=>{ const el=document.getElementById(id); if(el) knowledge.appendChild(el); });
+}
+function attachSubnavs(){
+  document.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{
+    const group=b.closest('.subnav')?.dataset.group;
+    if(group) showSubview(group,b.dataset.subview);
+  });
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+moveSubviewGroups();
+attachSubnavs();
+function showView(v){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  views.forEach(x=>document.getElementById('view-'+x).classList.toggle('active',x===v));
+  if(v==='knowledge') logInteraction('view_'+v);
+  if(subviews[v]) showSubview(v,activeSub[v]);
+  if(v==='writing') renderWriting();
+  if(v==='settings') document.getElementById('apiKey').value=state.settings.apiKey||'';
+}
+function showSubview(group,name){
+  activeSub[group]=name;
+  (subviews[group]||[]).forEach(x=>{
+    const el=document.getElementById('subview-'+x);
+    if(el) el.classList.toggle('active',x===name);
+  });
+  document.querySelectorAll(`.subnav[data-group="${group}"] button`).forEach(b=>b.classList.toggle('active',b.dataset.subview===name));
+  if(name==='library') renderLibrary();
+  if(name==='connections') startGraph();
+  if(name==='context') renderContext();
+  if(name==='map') renderKnowledge();
+  if(name==='dashboard') renderDashboard();
+}
+
+/* ---- discover ---- */
+let lastResults=[];
+let guideState={messages:[],slots:{topic:'',domain:'',method:'',data:'',objective:''},current:null};
+document.getElementById('searchBtn').onclick=doSearch;
+document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+document.getElementById('guideSendBtn').onclick=guideSend;
+document.getElementById('guideSearchBtn').onclick=guideSearch;
+document.getElementById('guideResetBtn').onclick=guideReset;
+document.getElementById('guideInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); guideSend(); } });
+initGuide();
+function initGuide(){
+  if(!guideState.messages.length){
+    guideState.messages.push({role:'bot',text:'What topic or problem are you trying to find papers about?'});
+    guideState.current='topic';
+  }
+  renderGuide();
+}
+function guideReset(){
+  guideState={messages:[{role:'bot',text:'What topic or problem are you trying to find papers about?'}],slots:{topic:'',domain:'',method:'',data:'',objective:''},current:'topic'};
+  renderGuide();
+}
+function guideSend(){
+  const input=document.getElementById('guideInput');
+  const text=input.value.trim(); if(!text) return;
+  input.value='';
+  guideState.messages.push({role:'user',text});
+  learnGuideAnswer(text);
+  const missing=guideMissingSlots();
+  if(missing.length){
+    const next=missing[0];
+    guideState.current=next;
+    guideState.messages.push({role:'bot',text:guideQuestion(next)});
+  } else {
+    guideState.current=null;
+    const query=buildGuideQuery();
+    guideState.messages.push({role:'bot',text:'I have enough to search. Query prepared: '+query});
+    document.getElementById('q').value=query;
+  }
+  logInteraction('guided_search_answer',{text});
+  renderGuide();
+}
+function learnGuideAnswer(text){
+  const slot=guideState.current||'topic';
+  const slots=guideState.slots;
+  if(!slots[slot]) slots[slot]=text;
+  else slots[slot]+=' '+text;
+  const low=text.toLowerCase();
+  if(!slots.method && /\b(method|approach|model|framework|algorithm|regression|neural|causal|qualitative|survey|experiment|simulation)\b/.test(low)) slots.method=text;
+  if(!slots.data && /\b(data|dataset|sample|participants|users|patients|firms|country|market|survey|interviews|images|text)\b/.test(low)) slots.data=text;
+  if(!slots.objective && /\b(predict|explain|compare|evaluate|measure|understand|identify|detect|improve|reduce|increase|effect|impact)\b/.test(low)) slots.objective=text;
+  if(!slots.domain && /\b(health|education|finance|climate|energy|ev|automotive|biology|medicine|social|urban|transport|software|ai|llm)\b/.test(low)) slots.domain=text;
+}
+function guideMissingSlots(){
+  const required=['topic','objective','domain','method'];
+  return required.filter(k=>!(guideState.slots[k]||'').trim());
+}
+function guideQuestion(slot){
+  return {
+    topic:'What topic or problem should the search focus on?',
+    objective:'What do you want the papers to help you do: explain, compare, evaluate, predict, design, or find evidence for something?',
+    domain:'What domain, population, industry, or setting should the papers be about?',
+    method:'Any preferred method, theory, model, or type of study?',
+    data:'What data, sample, or evidence should the papers use?'
+  }[slot]||'What else should the search include?';
+}
+function guideReady(){
+  return guideMissingSlots().length===0;
+}
+function buildGuideQuery(){
+  const s=guideState.slots;
+  return [s.topic,s.domain,s.objective,s.method,s.data].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+}
+function guideSearch(){
+  const query=buildGuideQuery();
+  if(!query) return;
+  document.getElementById('q').value=query;
+  doSearch();
+}
+function renderGuide(){
+  const log=document.getElementById('guideLog');
+  if(!log) return;
+  log.innerHTML=guideState.messages.map(m=>`<div class="guide-msg ${m.role==='user'?'user':'bot'}">${escapeHtml(m.text)}</div>`).join('');
+  log.scrollTop=log.scrollHeight;
+  const missing=new Set(guideMissingSlots());
+  document.getElementById('guideSlots').innerHTML=Object.entries(guideState.slots).map(([k,v])=>
+    `<span class="chip ${missing.has(k)?'missing':'match'}">${k}: ${escapeHtml(v?shorten(v,36):'missing')}</span>`).join('');
+  document.getElementById('guideSearchBtn').disabled=!guideReady();
+}
+function shorten(s,n){ return s.length>n?s.slice(0,n-1)+'...':s; }
+async function doSearch(){
+  const q=document.getElementById('q').value.trim();
+  if(!q) return;
+  const src=document.getElementById('source').value;
+  logInteraction('search',{text:q,source:src});
+  const st=document.getElementById('searchStatus');
+  st.className='status'; st.textContent='Searching…';
+  document.getElementById('results').innerHTML='';
+  const fns=src==='all'?Object.values(SOURCES):[SOURCES[src]];
+  const settled=await Promise.allSettled(fns.map(f=>f(q)));
+  let results=[]; const errs=[];
+  settled.forEach(s=>{ if(s.status==='fulfilled') results.push(...s.value); else errs.push(s.reason.message); });
+  // de-dup across sources by normalized title
+  const seen=new Set();
+  results=results.filter(r=>{ const k=(r.title||'').toLowerCase().replace(/\W+/g,'').slice(0,80); if(seen.has(k))return false; seen.add(k); return true; });
+  const profile=buildProfile();
+  results.forEach(r=>r.match=relevanceScore(r,profile));
+  if(Object.keys(profile).length) results.sort((a,b)=>(b.match||0)-(a.match||0));
+  lastResults=results;
+  st.textContent=results.length?`${results.length} results${Object.keys(profile).length?' — ranked by relevance to your profile':''}${errs.length?' ('+errs.join('; ')+')':''}`:'No results. '+errs.join('; ');
+  if(errs.length&&!results.length) st.className='status err';
+  renderResults();
+}
+function renderResults(){
+  const el=document.getElementById('results');
+  el.innerHTML=lastResults.map((r,i)=>{
+    const inLib=state.papers.some(p=>p.id===r.id);
+    return `<div class="card">
+      <h3><a href="${escapeHtml(r.url||'#')}" target="_blank" rel="noopener" onclick="trackResultOpen(${i})">${escapeHtml(r.title)}</a></h3>
+      <div class="meta">${escapeHtml((r.authors||[]).slice(0,5).join(', '))}${r.authors&&r.authors.length>5?' et al.':''} · ${r.year||'n.d.'} · ${escapeHtml(r.venue||'')}</div>
+      ${r.abstract?`<div class="abstract" onclick="this.classList.toggle('open')">${escapeHtml(r.abstract)}</div>`:''}
+      <div class="row">
+        <div class="chips">
+          <span class="chip src">${r.source}</span>
+          ${r.citations!=null?`<span class="chip">${r.citations} citations</span>`:''}
+          ${r.match!=null?`<span class="chip match">${r.match}% match to your profile</span>`:''}
+        </div>
+        <button class="btn small ${inLib?'secondary':''}" ${inLib?'disabled':''} onclick="addToLibrary(${i})">${inLib?'In library ✓':'+ Add to library'}</button>
+      </div>
+    </div>`;
+  }).join('')||'';
+}
+function trackResultOpen(i){
+  const r=lastResults[i]; if(!r) return;
+  logInteraction('result_open',{text:[r.title,r.abstract].join(' '),url:r.url,source:r.source});
+}
+async function addToLibrary(i){
+  const r=lastResults[i];
+  if(state.papers.some(p=>p.id===r.id)) return;
+  const p={...r,insights:[],gaps:[],addedAt:Date.now(),summary:'',connections:[]};
+  state.papers.push(p);
+  logInteraction('paper_saved',{paperId:p.id,text:[p.title,p.abstract].join(' ')});
+  save(); renderResults();
+  // AI (or fallback) summarize + interlink in the background
+  try{ await aiSummarizeAndLink(p); }
+  catch(e){ p.summary=extractiveSummary(p); p.aiGenerated=false;
+    p.connections=relatedTo(state.papers.indexOf(p),5).map(n=>({id:state.papers[n.j].id,why:`content similarity ${(n.s*100).toFixed(0)}%`}));
+    save(); console.warn('AI summarize failed, used fallback:',e.message); }
+  if(document.getElementById('subview-library').classList.contains('active')) renderLibrary();
+}
+
+/* ---- library ---- */
+let lastLibFilterSignal='';
+document.getElementById('libFilter').oninput=()=>{
+  renderLibrary();
+  const f=document.getElementById('libFilter').value.trim();
+  if(f.length>2 && f!==lastLibFilterSignal){ lastLibFilterSignal=f; logInteraction('library_filter',{text:f}); }
+};
+function renderLibrary(){
+  const f=(document.getElementById('libFilter').value||'').toLowerCase();
+  const el=document.getElementById('library');
+  const list=state.papers.map((p,idx)=>({p,idx}))
+    .filter(({p})=>!f||paperText(p).toLowerCase().includes(f))
+    .sort((a,b)=>b.p.addedAt-a.p.addedAt);
+  if(!list.length){ el.innerHTML='<div class="empty">No papers yet — add some from the Discover tab.</div>'; return; }
+  el.innerHTML=list.map(({p,idx})=>`<div class="card">
+    <h3><a onclick="openPaper(${idx})" style="cursor:pointer">${escapeHtml(p.title)}</a></h3>
+    <div class="meta">${escapeHtml((p.authors||[]).slice(0,4).join(', '))} · ${p.year||'n.d.'} · ${escapeHtml(p.venue||'')}</div>
+    <div class="chips">
+      <span class="chip src">${p.source}</span>
+      <span class="chip">${(p.insights||[]).length} insights</span>
+      <span class="chip">${(p.gaps||[]).length} gaps</span>
+      ${(p.figures||[]).length?`<span class="chip">${p.figures.length} figures</span>`:''}
+      ${(p.connections||[]).length?`<span class="chip">${p.connections.length} links</span>`:''}
+    </div>
+    <div class="row">
+      <span class="status">added ${new Date(p.addedAt).toLocaleDateString()}</span>
+      <span>
+        <button class="btn small" onclick="openPaper(${idx})">Open notes</button>
+        <button class="btn small secondary" onclick="removePaper(${idx})">Remove</button>
+      </span>
+    </div>
+  </div>`).join('');
+}
+function removePaper(idx){
+  if(!confirm('Remove this paper and its notes?')) return;
+  state.papers.splice(idx,1); save(); renderLibrary();
+}
+
+/* ---- paper detail dialog ---- */
+const dlg=document.getElementById('paperDialog');
+let openIdx=-1;
+function openPaper(idx){
+  const p=state.papers[idx];
+  if(p) logInteraction('paper_open',{paperId:p.id});
+  openIdx=idx; renderDialog(); dlg.showModal();
+}
+function renderDialog(){
+  const p=state.papers[openIdx]; if(!p) return;
+  const conns=(p.connections||[]).map(c=>{
+    const t=state.papers.find(x=>x.id===c.id);
+    if(!t) return '';
+    return `<div class="related">↔ <a onclick="openPaper(${state.papers.indexOf(t)})">${escapeHtml(t.title)}</a><br><span class="why">${escapeHtml(c.why||'')}</span></div>`;
+  }).join('');
+  dlg.innerHTML=`
+    <div class="flex-between"><h2 style="margin:0">${escapeHtml(p.title)}</h2>
+      <button class="btn small secondary" onclick="paperDialog.close()">✕ close</button></div>
+    <div class="meta" style="margin-top:6px">${escapeHtml((p.authors||[]).join(', '))} · ${p.year||'n.d.'} · ${escapeHtml(p.venue||'')}
+      ${p.url?` · <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener" style="color:var(--link)">open paper ↗</a>`:''}</div>
+    ${p.summary?`<div class="summary"><span class="tag">${p.aiGenerated?'Claude summary':'extractive summary'}</span><br>${escapeHtml(p.summary)}</div>`:''}
+    <div class="row" style="margin-top:8px">
+      <button class="btn small secondary" id="resummBtn" onclick="resummarize()">↻ Re-summarize &amp; re-link${state.settings.apiKey?' (Claude)':''}</button>
+    </div>
+    ${p.abstract?`<div class="section-label">Abstract</div><div class="abstract open" style="max-height:none">${escapeHtml(p.abstract)}</div>`:''}
+
+    <div class="section-label">Text annotations (${(p.textAnnotations||[]).length})</div>
+    ${(p.textAnnotations||[]).map((a,i)=>`<div class="note ${a.signal||'exploring'}"><span class="chip">${escapeHtml(signalLabel(a.signal||'exploring'))}</span>${a.kind?` <span class="chip src">${escapeHtml(a.kind)}</span>`:''}${(a.tags||[]).map(t=>` <span class="chip">${escapeHtml(t)}</span>`).join('')}<br><b>${escapeHtml(a.quote||'passage')}</b><br>${escapeHtml(a.note||'')}${a.evidenceImage?`<div class="fig" style="margin-top:8px;max-width:260px"><img src="${a.evidenceImage}" alt="PDF selection"><div class="figcap">${escapeHtml(a.page||'PDF selection')}</div></div>`:''}<span class="ts">${new Date(a.ts).toLocaleString()}</span><button class="del" onclick="delTextAnnotation(${i})">âœ•</button></div>`).join('')||'<div class="hint">Mark passages that feel clear, confusing, important or unresolved.</div>'}
+    <div class="addnote"><textarea id="newTextQuote" placeholder="Paste or summarize the passage you annotated..."></textarea><textarea id="newTextAnno" placeholder="What did you notice?"></textarea><select id="newTextSignal"><option value="exploring">exploring</option><option value="mastered">understood</option><option value="confused">confusing</option><option value="problem">problem</option></select><button class="btn small" onclick="addTextAnnotation()">Add</button></div>
+
+    <div class="section-label">💡 Insights (${(p.insights||[]).length})</div>
+    ${(p.insights||[]).map((n,i)=>`<div class="note">${escapeHtml(n.text)}<span class="ts">${new Date(n.ts).toLocaleString()}</span><button class="del" onclick="delNote('insights',${i})">✕</button></div>`).join('')||'<div class="hint">What did you take away from this paper?</div>'}
+    <div class="addnote"><textarea id="newInsight" placeholder="Add an insight…"></textarea><button class="btn small" onclick="addNote('insights')">Add</button></div>
+
+    <div class="section-label">🕳 Research gaps (${(p.gaps||[]).length})</div>
+    ${(p.gaps||[]).map((n,i)=>`<div class="note gap">${escapeHtml(n.text)}<span class="ts">${new Date(n.ts).toLocaleString()}</span><button class="del" onclick="delNote('gaps',${i})">✕</button></div>`).join('')||'<div class="hint">What does this paper leave unanswered?</div>'}
+    <div class="addnote"><textarea id="newGap" placeholder="Add a gap…"></textarea><button class="btn small" onclick="addNote('gaps')">Add</button></div>
+
+    <div class="section-label">🖼 Figures &amp; graphs (${(p.figures||[]).length})</div>
+    <div class="figs">
+      ${(p.figures||[]).map((f,i)=>`<div class="fig" onclick="openAnnotator(${i})">
+        <img src="${f.thumb||f.dataUrl}" alt="figure">
+        <div class="figcap">${escapeHtml(f.caption||f.label||'figure')}${(f.annotations||[]).length?` · ${f.annotations.length} ✎`:''}</div>
+      </div>`).join('')}
+    </div>
+    ${(p.figures||[]).length?'':'<div class="hint">Clip graphs and figures straight from the paper PDF, or upload a screenshot — then annotate them.</div>'}
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn small" onclick="openPdfClipper()">📄 Clip from PDF</button>
+      <button class="btn small secondary" onclick="uploadFigure()">⬆ Upload image</button>
+    </div>
+
+    <div class="section-label">🔗 Connected papers</div>
+    ${conns||'<div class="hint">No connections yet — they appear as your library and notes grow.</div>'}
+  `;
+  enhanceLearningSignals();
+}
+
+function signalLabel(sig){
+  return {mastered:'understood',exploring:'exploring',confused:'confusing',problem:'problem'}[sig]||'signal';
+}
+function enhanceLearningSignals(){
+  const manualText=document.getElementById('newTextQuote')?.closest('.addnote');
+  if(manualText&&!document.getElementById('selectedTextAnno')){
+    manualText.insertAdjacentHTML('beforebegin',`
+      <div class="addnote">
+        <textarea id="selectedTextAnno" placeholder="Select text above, then click Use selection..." readonly></textarea>
+        <input type="text" id="selectedTextTags" placeholder="tags, comma-separated">
+        <select id="selectedTextKind"><option value="highlight">highlight</option><option value="methodology">methodology</option><option value="insight">insight</option><option value="problem">problem</option></select>
+        <button class="btn small secondary" onclick="captureSelectedText()">Use selection</button>
+        <button class="btn small" onclick="saveSelectedTextAnnotation()">Save tagged text</button>
+      </div>`);
+  }
+  const addSelect=(textareaId,selectId,def)=>{
+    const ta=document.getElementById(textareaId);
+    if(!ta||document.getElementById(selectId)) return;
+    const sel=document.createElement('select');
+    sel.id=selectId;
+    sel.innerHTML=[
+      ['mastered','understood'],['exploring','exploring'],['confused','confusing'],['problem','problem']
+    ].map(([v,l])=>`<option value="${v}" ${v===def?'selected':''}>${l}</option>`).join('');
+    ta.insertAdjacentElement('afterend',sel);
+  };
+  addSelect('newInsight','newInsightSignal','mastered');
+  addSelect('newGap','newGapSignal','problem');
+  const p=state.papers[openIdx]; if(!p) return;
+  const notes=[
+    ...(p.textAnnotations||[]).map(n=>({n,kind:'text'})),
+    ...(p.insights||[]).map(n=>({n,kind:'insights'})),
+    ...(p.gaps||[]).map(n=>({n,kind:'gaps'}))
+  ];
+  document.querySelectorAll('#paperDialog .note').forEach((el,i)=>{
+    const item=notes[i]; if(!item) return;
+    const sig=item.n.signal||(item.kind==='gaps'?'problem':'mastered');
+    el.classList.add(sig);
+    if(!el.querySelector('.signal-chip')) el.insertAdjacentHTML('afterbegin',`<span class="chip signal-chip">${escapeHtml(signalLabel(sig))}</span> `);
+  });
+}
+
+/* ============ figures: clip from PDF, upload, annotate ============ */
+function downscale(src, maxW, q){
+  const w=src.naturalWidth||src.width, h=src.naturalHeight||src.height;
+  const s=Math.min(1, maxW/w);
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*s)); c.height=Math.max(1,Math.round(h*s));
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg', q===undefined?0.85:q);
+}
+function addFigure(p, dataUrl, label){
+  p.figures=p.figures||[];
+  const fig={id:'f'+Date.now()+Math.random().toString(36).slice(2,6), dataUrl, thumb:'', label, caption:'', annotations:[], ts:Date.now()};
+  p.figures.push(fig);
+  logInteraction('figure_added',{paperId:p.id,text:(p.title||'')+' '+(label||'figure')});
+  const im=new Image();
+  im.onload=()=>{ fig.thumb=downscale(im,320,0.7); save(); };
+  im.src=dataUrl;
+  save();
+  return fig;
+}
+function uploadFigure(){
+  const inp=document.getElementById('figFile');
+  inp.onchange=e=>{
+    const f=e.target.files[0]; inp.value='';
+    if(!f) return;
+    const img=new Image();
+    img.onload=()=>{ addFigure(state.papers[openIdx], downscale(img,1200), 'uploaded'); renderDialog(); };
+    img.src=URL.createObjectURL(f);
+  };
+  inp.click();
+}
+
+/* ---- PDF.js (lazy-loaded from CDN) ---- */
+let pdfjsReady=null, pdfDoc=null, pdfPageNo=0;
+function loadPdfJs(){
+  if(pdfjsReady) return pdfjsReady;
+  pdfjsReady=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=async()=>{
+      try{
+        // a worker script must be same-origin — fetch the CDN copy and serve it from a blob URL
+        const code=await (await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).text();
+        pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+        res();
+      }catch(e){ pdfjsReady=null; rej(new Error('Could not load the PDF renderer: '+e.message)); }
+    };
+    s.onerror=()=>{ pdfjsReady=null; rej(new Error('Could not load the PDF renderer (offline?)')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+/* Find an open-access PDF for a paper */
+async function resolvePdfUrl(p){
+  if(p.id.startsWith('ax:')) return 'https://arxiv.org/pdf/'+p.id.slice(3);
+  if((p.url||'').toLowerCase().split('?')[0].endsWith('.pdf')) return p.url;
+  let work=null;
+  try{
+    if(p.id.startsWith('oa:')) work=await (await fetch('https://api.openalex.org/works/'+p.id.slice(3))).json();
+    else if(p.doi) work=await (await fetch('https://api.openalex.org/works/doi:'+encodeURIComponent(p.doi))).json();
+  }catch(e){}
+  if(work){
+    const u=work.best_oa_location?.pdf_url || work.primary_location?.pdf_url
+      || (work.locations||[]).map(l=>l&&l.pdf_url).find(Boolean);
+    if(u) return u;
+  }
+  return null;
+}
+function setPdfStatus(msg,isErr){
+  const el=document.getElementById('pdfStatus');
+  if(el){ el.textContent=msg; el.className='status'+(isErr?' err':''); }
+}
+function ensurePdfCaptureTools(){
+  const status=document.getElementById('pdfStatus');
+  if(!status||document.getElementById('pdfCaptureKind')) return;
+  const tools=document.createElement('div');
+  tools.className='pdf-capture-tools';
+  tools.innerHTML=`
+    <select id="pdfCaptureKind">
+      <option value="highlight">highlight</option>
+      <option value="methodology">methodology</option>
+      <option value="insight">insight</option>
+      <option value="problem">problem</option>
+      <option value="figure">figure clip</option>
+    </select>
+    <input type="text" id="pdfCaptureTags" placeholder="tags, comma-separated">
+    <textarea id="pdfCaptureNote" placeholder="Methodology, insight, or why this section matters..."></textarea>
+    <select id="pdfCaptureSignal">
+      <option value="exploring">exploring</option>
+      <option value="mastered">understood</option>
+      <option value="confused">confusing</option>
+      <option value="problem">problem</option>
+    </select>`;
+  status.parentNode.insertBefore(tools,status);
+  document.getElementById('pdfCaptureKind').onchange=e=>{
+    const sig=document.getElementById('pdfCaptureSignal');
+    if(!sig) return;
+    sig.value = e.target.value==='problem'?'problem':(e.target.value==='insight'||e.target.value==='methodology'?'mastered':'exploring');
+  };
+  ensurePdfSourceTools();
+}
+function ensurePdfSourceTools(){
+  const status=document.getElementById('pdfStatus');
+  if(!status||document.getElementById('manualPdfUrl')) return;
+  const tools=document.createElement('div');
+  tools.className='row';
+  tools.style.justifyContent='flex-start';
+  tools.innerHTML=`
+    <button class="btn small secondary" onclick="uploadPdfFile()">Upload PDF</button>
+    <input type="text" id="manualPdfUrl" placeholder="paste PDF URL..." style="min-width:280px;flex:1">
+    <button class="btn small secondary" onclick="loadManualPdfUrl()">Load URL</button>
+    <button class="btn small secondary" onclick="openManualPdfUrl()">Open PDF</button>`;
+  status.parentNode.insertBefore(tools,status.nextSibling);
+}
+async function openPdfClipper(){
+  const p=state.papers[openIdx];
+  const d=document.getElementById('pdfDialog');
+  d.innerHTML=`<div class="flex-between"><strong>Clip figures — drag a box over any graph or image</strong>
+      <button class="btn small secondary" onclick="closePdfClipper()">✕ close</button></div>
+    <div class="status" id="pdfStatus">Locating open-access PDF…</div>
+    <div id="pdfPages"></div>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn small secondary" id="morePagesBtn" style="display:none" onclick="renderMorePages()">Render more pages</button>
+    </div>`;
+  ensurePdfCaptureTools();
+  d.showModal();
+  try{
+    await loadPdfJs();
+    const url=await resolvePdfUrl(p);
+    if(!url) throw new Error('No open-access PDF found automatically. Upload the PDF or paste a PDF URL below.');
+    const manual=document.getElementById('manualPdfUrl');
+    if(manual&&!manual.value) manual.value=url;
+    setPdfStatus('Trying direct/proxy PDF downloads...');
+    await loadPdfBuffer(await fetchPdfBuffer(url));
+    return;
+    setPdfStatus('Downloading PDF…');
+    const r=await fetchMaybeProxy(url);
+    if(!r.ok) throw new Error('PDF download failed (HTTP '+r.status+'). Upload the PDF or paste a PDF URL below.');
+    const buf=await r.arrayBuffer();
+    setPdfStatus('Rendering…');
+    pdfDoc=await pdfjsLib.getDocument({
+      data:buf,
+      cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true,
+      standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
+    }).promise;
+    pdfPageNo=0;
+    await renderMorePages();
+  }catch(e){ setPdfStatus('⚠ '+e.message, true); }
+}
+async function loadPdfBuffer(buf){
+  await loadPdfJs();
+  document.getElementById('pdfPages').innerHTML='';
+  if(pdfDoc){ try{ pdfDoc.destroy(); }catch(e){} pdfDoc=null; }
+  setPdfStatus('Rendering PDF...');
+  pdfDoc=await pdfjsLib.getDocument({
+    data:buf,
+    cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true,
+    standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
+  }).promise;
+  pdfPageNo=0;
+  await renderMorePages();
+}
+function uploadPdfFile(){
+  const inp=document.getElementById('pdfFile');
+  inp.onchange=async e=>{
+    const f=e.target.files[0]; inp.value='';
+    if(!f) return;
+    try{
+      setPdfStatus('Loading uploaded PDF...');
+      await loadPdfBuffer(await f.arrayBuffer());
+    }catch(err){ setPdfStatus('Upload failed: '+err.message,true); }
+  };
+  inp.click();
+}
+async function loadManualPdfUrl(){
+  const url=(document.getElementById('manualPdfUrl')?.value||'').trim();
+  if(!url) return setPdfStatus('Paste a PDF URL first.',true);
+  try{
+    await loadPdfJs();
+    setPdfStatus('Downloading PDF URL...');
+    await loadPdfBuffer(await fetchPdfBuffer(url));
+  }catch(err){ setPdfStatus('URL download failed: '+err.message+'. Try Upload PDF instead.',true); }
+}
+function openManualPdfUrl(){
+  const url=(document.getElementById('manualPdfUrl')?.value||'').trim();
+  if(!url) return setPdfStatus('No PDF URL is available to open yet.',true);
+  window.open(url,'_blank','noopener');
+}
+async function renderMorePages(){
+  const cont=document.getElementById('pdfPages');
+  if(!pdfDoc||!cont) return;
+  const upto=Math.min(pdfDoc.numPages, pdfPageNo+5);
+  for(let n=pdfPageNo+1;n<=upto;n++){
+    try{
+      const page=await pdfDoc.getPage(n);
+      const vp=page.getViewport({scale:1.6});
+      const wrap=document.createElement('div'); wrap.className='pdfpage';
+      const cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
+      const sel=document.createElement('div'); sel.className='sel';
+      const btn=document.createElement('button'); btn.className='btn small secondary pagebtn'; btn.textContent='+ whole page';
+      btn.onclick=()=>{ savePdfSelection(cv,0,0,cv.width,cv.height,'page '+n,page,vp); };
+      const lbl=document.createElement('div'); lbl.className='pageno'; lbl.textContent='page '+n+' / '+pdfDoc.numPages;
+      wrap.append(cv,sel,btn,lbl); cont.appendChild(wrap);
+      // print intent: paced by timeouts instead of requestAnimationFrame,
+      // so rendering also works when the tab is backgrounded
+      const task=page.render({canvasContext:cv.getContext('2d'), viewport:vp, intent:'print'});
+      // one stubborn page must not wedge the whole document
+      await Promise.race([task.promise,
+        new Promise((_,rej)=>setTimeout(()=>{ try{task.cancel();}catch(e){} rej(new Error('timeout')); },20000))]);
+      attachClipHandlers(wrap,cv,sel,n,page,vp);
+    }catch(e){
+      const note=document.createElement('div'); note.className='status err';
+      note.textContent='page '+n+' could not be rendered ('+e.message+') — skipped';
+      cont.appendChild(note);
+    }
+  }
+  pdfPageNo=upto;
+  setPdfStatus('Choose a capture type, add optional tags/notes, then drag over a PDF section ('+pdfPageNo+' of '+pdfDoc.numPages+' pages rendered).');
+  document.getElementById('morePagesBtn').style.display = pdfPageNo<pdfDoc.numPages?'':'none';
+}
+function attachClipHandlers(wrap,cv,sel,pageNo,page,vp){
+  let start=null;
+  const rel=e=>{ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top, r}; };
+  cv.addEventListener('pointerdown',e=>{
+    start=rel(e); cv.setPointerCapture(e.pointerId);
+    sel.style.display='block';
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!start) return;
+    const m=rel(e);
+    sel.style.left=Math.min(start.x,m.x)+'px'; sel.style.top=Math.min(start.y,m.y)+'px';
+    sel.style.width=Math.abs(m.x-start.x)+'px'; sel.style.height=Math.abs(m.y-start.y)+'px';
+  });
+  cv.addEventListener('pointerup',async e=>{
+    if(!start) return;
+    const m=rel(e); sel.style.display='none';
+    const x=Math.min(start.x,m.x), y=Math.min(start.y,m.y);
+    const w=Math.abs(m.x-start.x), h=Math.abs(m.y-start.y);
+    start=null;
+    if(w<15||h<15) return; // too small — treat as a stray click
+    const k=cv.width/m.r.width; // CSS px → canvas px
+    await savePdfSelection(cv, x*k, y*k, w*k, h*k, 'page '+pageNo,page,vp);
+  });
+}
+function clipCanvas(cv,x,y,w,h){
+  const c=document.createElement('canvas');
+  c.width=Math.round(w); c.height=Math.round(h);
+  c.getContext('2d').drawImage(cv, x,y,w,h, 0,0,c.width,c.height);
+  return c;
+}
+async function extractPdfTextInBox(page,vp,box){
+  if(!page||!vp||!window.pdfjsLib) return '';
+  try{
+    const tc=await page.getTextContent();
+    const hits=[];
+    for(const item of tc.items||[]){
+      const tx=pdfjsLib.Util.transform(vp.transform,item.transform);
+      const ix=tx[4], iy=tx[5];
+      if(ix>=box.x && ix<=box.x+box.w && iy>=box.y && iy<=box.y+box.h) hits.push(item.str);
+    }
+    return hits.join(' ').replace(/\s+/g,' ').trim();
+  }catch(e){ return ''; }
+}
+async function savePdfSelection(cv,x,y,w,h,label,page,vp){
+  const kind=document.getElementById('pdfCaptureKind')?.value||'figure';
+  if(kind==='figure') return saveClip(cv,x,y,w,h,label);
+  const clip=clipCanvas(cv,x,y,w,h);
+  const p=state.papers[openIdx];
+  const note=(document.getElementById('pdfCaptureNote')?.value||'').trim();
+  const tags=(document.getElementById('pdfCaptureTags')?.value||'').split(',').map(t=>t.trim()).filter(Boolean);
+  const signal=document.getElementById('pdfCaptureSignal')?.value||(kind==='problem'?'problem':'exploring');
+  const selectedText=await extractPdfTextInBox(page,vp,{x,y,w,h});
+  const quote=selectedText||`${kind} from ${label}`;
+  p.textAnnotations=p.textAnnotations||[];
+  p.textAnnotations.push({
+    quote,
+    note,
+    kind,
+    tags,
+    signal:kind==='problem'?'problem':signal,
+    page:label,
+    evidenceImage:downscale(clip,900,0.78),
+    ts:Date.now()
+  });
+  logInteraction('pdf_highlight',{paperId:p.id,text:[kind,label,selectedText,note,tags.join(' ')].join(' '),signal:kind==='problem'?'problem':signal});
+  save();
+  setPdfStatus('Saved '+kind+' from '+label+(tags.length?' with tags: '+tags.join(', '):'')+'. Keep selecting or close.');
+}
+function saveClip(cv,x,y,w,h,label){
+  const c=clipCanvas(cv,x,y,w,h);
+  const p=state.papers[openIdx];
+  addFigure(p, downscale(c,1200), label);
+  setPdfStatus('✓ Figure saved ('+p.figures.length+' total). Keep clipping or close.');
+}
+function closePdfClipper(){
+  document.getElementById('pdfDialog').close();
+  if(pdfDoc){ try{ pdfDoc.destroy(); }catch(e){} pdfDoc=null; }
+  renderDialog();
+}
+
+/* ---- annotator ---- */
+let annoFig=null, annoImg=null, annoTool='pen', annoDraft=null, annoCtx=null, annoCv=null;
+function openAnnotator(figIdx){
+  const p=state.papers[openIdx];
+  annoFig=(p.figures||[])[figIdx];
+  if(!annoFig) return;
+  annoFig.annotations=annoFig.annotations||[];
+  const d=document.getElementById('annoDialog');
+  d.innerHTML=`
+    <div class="flex-between"><strong>Annotate figure</strong>
+      <span>
+        <button class="btn small secondary" onclick="delFigure(${figIdx})">🗑 Delete figure</button>
+        <button class="btn small" onclick="closeAnnotator()">Save &amp; close</button>
+      </span></div>
+    <div class="annotools">
+      <button class="btn small" data-tool="pen" onclick="setTool('pen')">✏ pen</button>
+      <button class="btn small secondary" data-tool="rect" onclick="setTool('rect')">▭ box</button>
+      <button class="btn small secondary" data-tool="arrow" onclick="setTool('arrow')">↗ arrow</button>
+      <button class="btn small secondary" data-tool="text" onclick="setTool('text')">T text</button>
+      <input type="color" id="annoColor" value="#e03131" title="colour">
+      <select id="annoSize"><option value="2">thin</option><option value="4" selected>medium</option><option value="7">thick</option></select>
+      <select id="annoSignal"><option value="exploring">exploring</option><option value="mastered">understood</option><option value="confused">confusing</option><option value="problem">problem</option></select>
+      <button class="btn small secondary" onclick="undoAnno()">↶ undo</button>
+    </div>
+    <canvas id="annoCanvas"></canvas>
+    <input type="text" id="annoCaption" placeholder="caption for this figure…" style="width:100%;margin-top:8px">`;
+  document.getElementById('annoCaption').value=annoFig.caption||'';
+  annoTool='pen';
+  annoCv=document.getElementById('annoCanvas');
+  annoCtx=annoCv.getContext('2d');
+  annoImg=new Image();
+  annoImg.onload=()=>{ annoCv.width=annoImg.naturalWidth; annoCv.height=annoImg.naturalHeight; redrawAnno(); };
+  annoImg.src=annoFig.dataUrl;
+  attachAnnoHandlers();
+  d.showModal();
+}
+function setTool(t){
+  annoTool=t;
+  document.querySelectorAll('#annoDialog [data-tool]').forEach(b=>
+    b.classList.toggle('secondary', b.dataset.tool!==t));
+}
+function annoPos(e){
+  const r=annoCv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*annoCv.width/r.width, y:(e.clientY-r.top)*annoCv.height/r.height};
+}
+function annoStyle(){
+  return {color:document.getElementById('annoColor').value, size:+document.getElementById('annoSize').value, signal:document.getElementById('annoSignal').value};
+}
+function attachAnnoHandlers(){
+  annoCv.onpointerdown=e=>{
+    const m=annoPos(e), st=annoStyle();
+    if(annoTool==='text'){
+      const txt=prompt('Annotation text:');
+      if(txt) { annoFig.annotations.push({tool:'text',x:m.x,y:m.y,text:txt,...st}); logInteraction('annotate_figure',{paperId:state.papers[openIdx]?.id,text:txt,signal:st.signal}); save(); redrawAnno(); }
+      return;
+    }
+    annoCv.setPointerCapture(e.pointerId);
+    annoDraft = annoTool==='pen'
+      ? {tool:'pen',points:[m],...st}
+      : {tool:annoTool,x1:m.x,y1:m.y,x2:m.x,y2:m.y,...st};
+  };
+  annoCv.onpointermove=e=>{
+    if(!annoDraft) return;
+    const m=annoPos(e);
+    if(annoDraft.tool==='pen') annoDraft.points.push(m);
+    else { annoDraft.x2=m.x; annoDraft.y2=m.y; }
+    redrawAnno();
+  };
+  annoCv.onpointerup=()=>{
+    if(!annoDraft) return;
+    annoFig.annotations.push(annoDraft);
+    logInteraction('annotate_figure',{paperId:state.papers[openIdx]?.id,text:annoFig.caption||annoFig.label||'',signal:annoDraft.signal});
+    annoDraft=null;
+    save(); redrawAnno();
+  };
+}
+function drawAnn(ctx,a,scaleRef){
+  const k=Math.max(1, scaleRef/900); // resolution-independent stroke width
+  ctx.strokeStyle=a.color; ctx.fillStyle=a.color;
+  ctx.lineWidth=a.size*k; ctx.lineCap='round'; ctx.lineJoin='round';
+  if(a.tool==='pen'){
+    ctx.beginPath();
+    a.points.forEach((p,i)=> i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.stroke();
+  } else if(a.tool==='rect'){
+    ctx.strokeRect(Math.min(a.x1,a.x2),Math.min(a.y1,a.y2),Math.abs(a.x2-a.x1),Math.abs(a.y2-a.y1));
+  } else if(a.tool==='arrow'){
+    ctx.beginPath(); ctx.moveTo(a.x1,a.y1); ctx.lineTo(a.x2,a.y2); ctx.stroke();
+    const ang=Math.atan2(a.y2-a.y1,a.x2-a.x1), L=10*k+a.size*k*2;
+    ctx.beginPath(); ctx.moveTo(a.x2,a.y2);
+    ctx.lineTo(a.x2-L*Math.cos(ang-0.45), a.y2-L*Math.sin(ang-0.45));
+    ctx.lineTo(a.x2-L*Math.cos(ang+0.45), a.y2-L*Math.sin(ang+0.45));
+    ctx.closePath(); ctx.fill();
+  } else if(a.tool==='text'){
+    ctx.font=(12+a.size*4)*k+'px sans-serif';
+    ctx.fillText(a.text, a.x, a.y);
+  }
+}
+function redrawAnno(){
+  if(!annoImg||!annoImg.complete) return;
+  annoCtx.fillStyle='#fff'; annoCtx.fillRect(0,0,annoCv.width,annoCv.height);
+  annoCtx.drawImage(annoImg,0,0);
+  annoFig.annotations.forEach(a=>drawAnn(annoCtx,a,annoCv.width));
+  if(annoDraft) drawAnn(annoCtx,annoDraft,annoCv.width);
+}
+function undoAnno(){ annoFig.annotations.pop(); save(); redrawAnno(); }
+function delFigure(figIdx){
+  if(!confirm('Delete this figure and its annotations?')) return;
+  state.papers[openIdx].figures.splice(figIdx,1); save();
+  document.getElementById('annoDialog').close();
+  renderDialog();
+}
+function closeAnnotator(){
+  annoFig.caption=document.getElementById('annoCaption').value.trim();
+  redrawAnno();
+  // flatten image + annotations into the thumbnail so notes show on the card
+  const t=document.createElement('canvas');
+  const s=Math.min(1,320/annoCv.width);
+  t.width=Math.round(annoCv.width*s); t.height=Math.round(annoCv.height*s);
+  t.getContext('2d').drawImage(annoCv,0,0,t.width,t.height);
+  annoFig.thumb=t.toDataURL('image/jpeg',0.7);
+  logInteraction('annotate_figure',{paperId:state.papers[openIdx]?.id,text:annoFig.caption||annoFig.label||''});
+  save();
+  document.getElementById('annoDialog').close();
+  renderDialog();
+}
+function addTextAnnotation(){
+  const quote=document.getElementById('newTextQuote').value.trim();
+  const note=document.getElementById('newTextAnno').value.trim();
+  if(!quote&&!note) return;
+  const p=state.papers[openIdx];
+  const signal=document.getElementById('newTextSignal').value;
+  p.textAnnotations=p.textAnnotations||[];
+  p.textAnnotations.push({quote,note,signal,ts:Date.now()});
+  logInteraction('text_annotated',{paperId:p.id,text:quote+' '+note,signal});
+  save(); renderDialog();
+}
+function captureSelectedText(){
+  const sel=window.getSelection();
+  const text=(sel&&sel.toString()?sel.toString():'').trim();
+  const field=document.getElementById('selectedTextAnno');
+  if(!field) return;
+  if(!text){ alert('Select text in this paper dialog first.'); return; }
+  field.value=text;
+}
+function saveSelectedTextAnnotation(){
+  const quote=(document.getElementById('selectedTextAnno')?.value||'').trim();
+  if(!quote){ alert('Select text and click Use selection first.'); return; }
+  const kind=document.getElementById('selectedTextKind')?.value||'highlight';
+  const tags=(document.getElementById('selectedTextTags')?.value||'').split(',').map(t=>t.trim()).filter(Boolean);
+  const signal=kind==='problem'?'problem':(kind==='insight'||kind==='methodology'?'mastered':'exploring');
+  const p=state.papers[openIdx];
+  p.textAnnotations=p.textAnnotations||[];
+  p.textAnnotations.push({quote,note:'',kind,tags,signal,ts:Date.now()});
+  logInteraction('text_annotated',{paperId:p.id,text:quote+' '+kind+' '+tags.join(' '),signal});
+  save(); renderDialog();
+}
+function delTextAnnotation(i){
+  state.papers[openIdx].textAnnotations.splice(i,1);
+  save(); renderDialog();
+}
+function addNote(kind){
+  const ta=document.getElementById(kind==='insights'?'newInsight':'newGap');
+  const text=ta.value.trim(); if(!text) return;
+  const p=state.papers[openIdx];
+  const signalEl=document.getElementById(kind==='insights'?'newInsightSignal':'newGapSignal');
+  const signal=signalEl?.value||(kind==='gaps'?'problem':'mastered');
+  p[kind]=p[kind]||[]; p[kind].push({text,signal,ts:Date.now()});
+  logInteraction('note_added',{paperId:p.id,text,kind,signal});
+  save(); renderDialog();
+}
+function delNote(kind,i){
+  state.papers[openIdx][kind].splice(i,1); save(); renderDialog();
+}
+
+/* ---- context layer ---- */
+const CONTEXT_LABELS={insight:'Synthesis insight',method:'Method learned',experience:'Experience note',decision:'Decision made',question:'Open question'};
+const INTERACTION_LABELS={search:'searched',guided_search_answer:'answered guide',result_open:'opened source',paper_open:'opened paper',library_filter:'filtered library',view_context:'reviewed context',view_knowledge:'reviewed knowledge',gap_generate:'generated gaps',figure_added:'added figure',annotate_figure:'annotated figure',text_annotated:'annotated text',pdf_highlight:'highlighted PDF',paper_saved:'saved paper'};
+document.getElementById('addContextBtn').onclick=addContext;
+document.getElementById('contextFilter').oninput=renderContext;
+document.getElementById('contextText').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) addContext(); });
+function addContext(){
+  const text=document.getElementById('contextText').value.trim();
+  if(!text) return;
+  state.context=state.context||[];
+  const kind=document.getElementById('contextKind').value;
+  state.context.push({id:'ctx'+Date.now()+Math.random().toString(36).slice(2,6),kind,text,ts:Date.now()});
+  document.getElementById('contextText').value='';
+  logInteraction('context_added',{text,kind});
+  save(); renderContext();
+}
+function delContext(id){
+  if(!confirm('Delete this context note?')) return;
+  state.context=(state.context||[]).filter(c=>c.id!==id);
+  save(); renderContext();
+}
+function renderContext(){
+  const f=(document.getElementById('contextFilter').value||'').toLowerCase();
+  const items=(state.context||[]).filter(c=>!f||(c.text+' '+CONTEXT_LABELS[c.kind]).toLowerCase().includes(f)).sort((a,b)=>b.ts-a.ts);
+  document.getElementById('contextCount').textContent=(state.context||[]).length?`${state.context.length} notes`:'';
+  document.getElementById('contextList').innerHTML=items.length?items.map(c=>`
+    <div class="note context-item ${c.kind}">
+      <span class="chip src">${CONTEXT_LABELS[c.kind]||c.kind}</span>
+      <div style="margin-top:6px">${escapeHtml(c.text)}</div>
+      <span class="ts">${new Date(c.ts).toLocaleString()}</span>
+      <button class="del" onclick="delContext('${c.id}')">✕</button>
+    </div>`).join(''):'<div class="empty">No context yet. Add the things that should outlive one paper.</div>';
+  const themes=profileTop(14,'context');
+  document.getElementById('contextThemes').innerHTML=themes.length
+    ?themes.map(([t,w])=>`<span class="kw">${escapeHtml(t)} <b>${w}</b></span>`).join('')
+    :'<div class="hint">Context keywords appear as you write.</div>';
+  const counts={insight:0,method:0,experience:0,decision:0,question:0};
+  (state.context||[]).forEach(c=>counts[c.kind]=(counts[c.kind]||0)+1);
+  const max=Math.max(...Object.values(counts),1);
+  document.getElementById('contextLedger').innerHTML=Object.entries(counts)
+    .map(([k,v])=>bar(CONTEXT_LABELS[k],v,max,k==='question'?'gap':'',v)).join('');
+  const passive=(state.interactions||[]).filter(x=>!['note_added','context_added'].includes(x.type)).slice(-8).reverse();
+  document.getElementById('passiveSignals').innerHTML=passive.length
+    ?passive.map(x=>`<div class="related"><span class="why">${new Date(x.ts).toLocaleDateString()}</span> ${escapeHtml(INTERACTION_LABELS[x.type]||x.type)} <span class="why">${escapeHtml(interactionText(x)).slice(0,90)}</span></div>`).join('')
+    :'<div class="hint">Searches, opens, saves and filters will appear here.</div>';
+}
+
+/* ---- knowledge ---- */
+function topicMastery(){
+  const scores={};
+  const bump=(text,amount)=>tokenize(text).forEach(t=>scores[t]=(scores[t]||0)+amount);
+  state.papers.forEach(p=>{
+    bump(p.title,1); bump(p.abstract,0.25);
+    (p.textAnnotations||[]).forEach(n=>bump(textAnnotationText(n),signalMasteryWeight(n.signal||'exploring')));
+    (p.insights||[]).forEach(n=>bump(n.text,signalMasteryWeight(n.signal||'mastered')));
+    (p.gaps||[]).forEach(n=>bump(n.text,signalMasteryWeight(n.signal||'problem')));
+    (p.figures||[]).forEach(f=>{
+      bump((f.caption||'')+' '+(f.label||''),2);
+      (f.annotations||[]).forEach(a=>bump((a.text||'')+' '+(f.caption||'')+' '+(f.label||''),signalMasteryWeight(a.signal||'exploring')));
+    });
+  });
+  (state.context||[]).forEach(c=>bump(c.text, c.kind==='question'?2.5:5));
+  (state.interactions||[]).forEach(x=>bump(interactionText(x), x.type==='paper_saved'?1.2:0.6));
+  return Object.entries(scores).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,18);
+}
+function problemTopics(){
+  const scores={};
+  const bump=(text,amount)=>tokenize(text).forEach(t=>{ if(amount) scores[t]=(scores[t]||0)+amount; });
+  state.papers.forEach(p=>{
+    (p.gaps||[]).forEach(n=>bump(n.text,signalProblemWeight(n.signal||'problem')));
+    (p.insights||[]).forEach(n=>bump(n.text,signalProblemWeight(n.signal||'mastered')));
+    (p.textAnnotations||[]).forEach(n=>bump(textAnnotationText(n),signalProblemWeight(n.signal||'exploring')));
+    (p.figures||[]).forEach(f=>(f.annotations||[]).forEach(a=>bump((a.text||'')+' '+(f.caption||'')+' '+(f.label||''),signalProblemWeight(a.signal||'exploring'))));
+  });
+  (state.context||[]).filter(c=>c.kind==='question').forEach(c=>bump(c.text,3));
+  return Object.entries(scores).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,14);
+}
+function textAnnotationText(n){
+  return (n.quote||'')+' '+(n.note||'')+' '+(n.kind||'')+' '+((n.tags||[]).join(' '));
+}
+function renderKnowledge(){
+  const topics=topicMastery();
+  const problems=problemTopics();
+  const max=topics[0]?.[1]||1;
+  document.getElementById('topicList').innerHTML=topics.length
+    ?topics.map(([t,s])=>bar(t,s,max,'',Math.round(Math.min(100,s/max*100))+'%')).join('')
+    :'<div class="empty">Add papers, notes and context to build a knowledge map.</div>';
+  document.getElementById('topicList').innerHTML += problems.length
+    ?'<div class="section-label">Problem / confusion signals</div>'+problems.map(([t,s])=>bar(t,s,problems[0][1],'gap',Math.round(s))).join('')
+    :'';
+  generateGaps(false);
+}
+function generateGaps(force=true){
+  if(force) logInteraction('gap_generate',{text:contextText()+' '+profileTop(8).map(x=>x[0]).join(' ')});
+  const top=profileTop(12), gaps=problemTopics().concat(profileTop(8,'gaps')), questions=(state.context||[]).filter(c=>c.kind==='question');
+  const candidates=[];
+  for(let i=0;i<Math.min(6,top.length);i++){
+    const a=top[i][0], b=(gaps[i%Math.max(gaps.length,1)]||top[(i+3)%top.length]||[])[0];
+    if(b&&a!==b) candidates.push(`Explore how ${a} constraints change the unresolved ${b} problem.`);
+  }
+  questions.slice(-4).reverse().forEach(q=>candidates.unshift(`Turn open question into a search thread: ${q.text}`));
+  document.getElementById('genGaps').innerHTML=candidates.length
+    ?candidates.slice(0,8).map(x=>`<div class="note gap">${escapeHtml(x)}</div>`).join('')
+    :(force?'<div class="hint">Write gap notes or open questions first, then generate candidates.</div>':'<div class="hint">Gap candidates will appear after you add notes.</div>');
+}
+
+/* ---- writing workspace ---- */
+let writingEvidence=[];
+document.getElementById('refreshWritingBtn').onclick=renderWriting;
+document.getElementById('generateReportBtn').onclick=generateReportDraft;
+document.getElementById('saveReportBtn').onclick=saveReportDraft;
+document.getElementById('exportReportBtn').onclick=exportReportDraft;
+document.getElementById('evidenceFilter').oninput=renderEvidenceList;
+document.getElementById('reportDraft').addEventListener('input',()=>{ state.report=state.report||{}; state.report.draft=document.getElementById('reportDraft').value; save(); });
+document.getElementById('reportTitle').addEventListener('input',()=>{ state.report=state.report||{}; state.report.title=document.getElementById('reportTitle').value; save(); });
+document.getElementById('reportType').addEventListener('change',()=>{ state.report=state.report||{}; state.report.type=document.getElementById('reportType').value; save(); });
+function collectWritingEvidence(){
+  const ev=[];
+  const add=(kind,text,source,meta)=>{ if((text||'').trim()) ev.push({kind,text:text.trim(),source:source||'',meta:meta||''}); };
+  (state.context||[]).forEach(c=>add(c.kind||'context',c.text,'Research context',new Date(c.ts).toLocaleDateString()));
+  state.papers.forEach(p=>{
+    (p.insights||[]).forEach(n=>add('insight',n.text,p.title,signalLabel(n.signal||'mastered')));
+    (p.gaps||[]).forEach(n=>add('gap',n.text,p.title,signalLabel(n.signal||'problem')));
+    (p.textAnnotations||[]).forEach(a=>add(a.kind||'annotation',textAnnotationText(a),p.title,[signalLabel(a.signal||'exploring'),...(a.tags||[])].join(' · ')));
+    (p.figures||[]).forEach(f=>{
+      add('figure',f.caption||f.label,p.title,(f.annotations||[]).length?`${f.annotations.length} image annotations`:'figure evidence');
+      (f.annotations||[]).forEach(a=>add(a.signal||'annotation',a.text||f.caption||f.label,p.title,'image annotation'));
+    });
+  });
+  profileTop(8).forEach(([t,w])=>add('theme',`${t} (${w.toFixed?w.toFixed(1):w})`,'Learned profile','recurring theme'));
+  problemTopics().slice(0,8).forEach(([t,w])=>add('problem',`${t} (${Math.round(w)})`,'Knowledge gaps','problem signal'));
+  return ev;
+}
+function renderWriting(){
+  state.report=state.report||{title:'',type:'literature review',draft:''};
+  document.getElementById('reportTitle').value=state.report.title||'';
+  document.getElementById('reportType').value=state.report.type||'literature review';
+  document.getElementById('reportDraft').value=state.report.draft||'';
+  writingEvidence=collectWritingEvidence();
+  renderEvidenceList();
+}
+function renderEvidenceList(){
+  const f=(document.getElementById('evidenceFilter').value||'').toLowerCase();
+  const list=writingEvidence.filter(e=>!f||[e.kind,e.text,e.source,e.meta].join(' ').toLowerCase().includes(f));
+  document.getElementById('evidenceCount').textContent=`${list.length} items`;
+  document.getElementById('evidenceList').innerHTML=list.length?list.map((e,i)=>`
+    <div class="evidence-item ${escapeHtml(e.kind)}">
+      <div class="chips"><span class="chip src">${escapeHtml(e.kind)}</span>${e.meta?`<span class="chip">${escapeHtml(e.meta)}</span>`:''}</div>
+      <div class="quote">${escapeHtml(e.text)}</div>
+      <div class="source">${escapeHtml(e.source)}</div>
+      <div class="row" style="justify-content:flex-start"><button class="btn small secondary" onclick="insertEvidence(${writingEvidence.indexOf(e)})">Insert</button></div>
+    </div>`).join(''):'<div class="empty">No evidence yet. Add insights, gaps, annotations or context first.</div>';
+}
+function reportMarkdownEvidence(limit=12){
+  return writingEvidence.slice(0,limit).map((e,i)=>`${i+1}. **${e.kind}** (${e.source})${e.meta?' - '+e.meta:''}: ${e.text}`).join('\n');
+}
+function generateReportDraft(){
+  writingEvidence=collectWritingEvidence();
+  const title=document.getElementById('reportTitle').value.trim()||'Untitled PaperTrail Report';
+  const type=document.getElementById('reportType').value;
+  const themes=profileTop(8).map(([t])=>t).join(', ')||'emerging themes';
+  const gaps=problemTopics().slice(0,6).map(([t])=>t).join(', ')||'open questions';
+  const draft=`# ${title}
+
+## Purpose
+This ${type} synthesizes the knowledge accumulated in PaperTrail across saved papers, annotations, insights, and research gaps.
+
+## Working Claim
+The current evidence suggests that the central themes are ${themes}. The strongest unresolved areas appear to be ${gaps}.
+
+## What Is Known
+- Summarize the most stable findings from the inserted insight evidence.
+- Compare where multiple papers or annotations point to the same conclusion.
+- Note which methods or datasets appear repeatedly.
+
+## Evidence From Prior Sessions
+${reportMarkdownEvidence(14)}
+
+## Knowledge Gaps
+- Explain the recurring problem/confusion signals.
+- Identify which gaps are empirical, methodological, theoretical, or data-related.
+- State what kind of paper or evidence would reduce uncertainty.
+
+## Proposed Next Search / Analysis
+- Search for papers that directly address the top gap terms.
+- Prioritize methods and domains already tagged as useful.
+- Use new findings to revise the working claim.
+`;
+  document.getElementById('reportDraft').value=draft;
+  saveReportDraft();
+  renderEvidenceList();
+}
+function insertEvidence(i){
+  const e=writingEvidence[i]; if(!e) return;
+  const ta=document.getElementById('reportDraft');
+  const snippet=`\n- **${e.kind}** (${e.source}${e.meta?', '+e.meta:''}): ${e.text}\n`;
+  const start=ta.selectionStart||ta.value.length, end=ta.selectionEnd||ta.value.length;
+  ta.value=ta.value.slice(0,start)+snippet+ta.value.slice(end);
+  ta.focus(); ta.selectionStart=ta.selectionEnd=start+snippet.length;
+  saveReportDraft();
+}
+function saveReportDraft(){
+  state.report={
+    title:document.getElementById('reportTitle').value.trim(),
+    type:document.getElementById('reportType').value,
+    draft:document.getElementById('reportDraft').value
+  };
+  save();
+}
+function exportReportDraft(){
+  saveReportDraft();
+  const blob=new Blob([state.report.draft||''],{type:'text/markdown'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=(state.report.title||'papertrail-report').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.md';
+  a.click();
+}
+async function resummarize(){
+  const btn=document.getElementById('resummBtn'); btn.disabled=true; btn.textContent='Working…';
+  const p=state.papers[openIdx];
+  try{ await aiSummarizeAndLink(p); }
+  catch(e){ p.summary=extractiveSummary(p); p.aiGenerated=false; save();
+    alert(state.settings.apiKey?('Claude call failed: '+e.message+'\nUsed extractive fallback.'):''); }
+  renderDialog();
+}
+
+/* ---- dashboard ---- */
+function bar(label,val,max,cls,suffix){
+  const w=Math.max(2,Math.round(val/max*220));
+  return `<div class="barrow"><span class="lab" title="${escapeHtml(label)}">${escapeHtml(label)}</span><span class="bar ${cls||''}" style="width:${w}px"></span><span class="val">${suffix!==undefined?suffix:val}</span></div>`;
+}
+function renderDashboard(){
+  const P=state.papers;
+  const nIns=P.reduce((a,p)=>a+(p.insights||[]).length,0);
+  const nGaps=P.reduce((a,p)=>a+(p.gaps||[]).length,0);
+  const nCtx=(state.context||[]).length;
+  const nPassive=(state.interactions||[]).filter(x=>!['note_added','context_added'].includes(x.type)).length;
+  const nProblem=problemTopics().reduce((a,[,v])=>a+Math.round(v),0);
+  const links=computeLinks();
+  const cited=P.filter(p=>p.citations!=null);
+  const avgCit=cited.length?Math.round(cited.reduce((a,p)=>a+p.citations,0)/cited.length):'—';
+  const weekMs=7*24*3600e3;
+  const recentNotes=P.flatMap(p=>[...(p.insights||[]),...(p.gaps||[])]).filter(n=>Date.now()-n.ts<4*weekMs).length;
+  const nFigs=P.reduce((a,p)=>a+(p.figures||[]).length,0);
+  const nAnn=P.reduce((a,p)=>a+(p.figures||[]).reduce((x,f)=>x+(f.annotations||[]).length,0),0);
+  const nTextAnn=P.reduce((a,p)=>a+(p.textAnnotations||[]).length,0);
+  document.getElementById('stats').innerHTML=[
+    ['Papers tracked',P.length],['Insights written',nIns],['Gaps identified',nGaps],
+    ['Context notes',nCtx],['Problem signals',nProblem],['Passive signals',nPassive],
+    ['Auto-detected links',links.length],['Text annotations',nTextAnn],['Figures clipped',nFigs],['Figure annotations',nAnn],
+    ['Avg citations / paper',avgCit],['Notes (last 4 wks)',recentNotes]
+  ].map(([l,v])=>`<div class="stat"><div class="num">${v}</div><div class="lbl">${l}</div></div>`).join('');
+
+  const top=profileTop(15);
+  const maxW=top[0]?.[1]||1;
+  document.getElementById('profileKw').innerHTML=top.length
+    ?top.map(([t,w])=>`<span class="kw">${escapeHtml(t)} <b>${w.toFixed(1)}</b></span>`).join('')
+    :'<div class="hint">Write insights and gaps and the profile builds itself.</div>';
+
+  const gapTop=profileTop(10,'gaps');
+  document.getElementById('gapKw').innerHTML=gapTop.length
+    ?gapTop.map(([t,w])=>bar(t,w,gapTop[0][1],'gap')).join('')
+    :'<div class="hint">No gap notes yet.</div>';
+
+  const ctxTop=profileTop(10,'context');
+  if(ctxTop.length){
+    document.getElementById('gapKw').innerHTML += '<div class="section-label">Context themes</div>'
+      + ctxTop.slice(0,6).map(([t,w])=>`<span class="kw">${escapeHtml(t)} <b>${w}</b></span>`).join('');
+  }
+
+  const passiveTop=profileTop(10,'interactions');
+  const passiveHtml=passiveTop.length
+    ?'<div class="section-label">Passive interest signals</div>'+passiveTop.slice(0,8).map(([t,w])=>`<span class="kw">${escapeHtml(t)} <b>${w}</b></span>`).join('')
+    :'';
+
+  const byYear={};
+  P.forEach(p=>{ if(p.year) byYear[p.year]=(byYear[p.year]||0)+1; });
+  const years=Object.entries(byYear).sort((a,b)=>a[0]-b[0]).slice(-12);
+  const maxY=Math.max(...years.map(y=>y[1]),1);
+  document.getElementById('yearChart').innerHTML=years.map(([y,c])=>bar(y,c,maxY,'yr')).join('')||'<div class="hint">—</div>';
+
+  // notes per week, last 12 weeks
+  const weeks=Array.from({length:12},(_,i)=>0);
+  P.flatMap(p=>[...(p.insights||[]),...(p.gaps||[])]).forEach(n=>{
+    const w=Math.floor((Date.now()-n.ts)/weekMs);
+    if(w<12) weeks[11-w]++;
+  });
+  const maxA=Math.max(...weeks,1);
+  document.getElementById('activityChart').innerHTML=weeks.map((c,i)=>bar(`wk −${11-i}`,c,maxA)).join('');
+
+  // hubs
+  const deg={}; links.forEach(l=>{ deg[l.a]=(deg[l.a]||0)+1; deg[l.b]=(deg[l.b]||0)+1; });
+  const hubs=Object.entries(deg).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('hubs').innerHTML=passiveHtml+(hubs.length
+    ?hubs.map(([i,d])=>`<div class="related">● <a onclick="openPaper(${i})">${escapeHtml(P[i].title)}</a> <span class="why">(${d} links)</span></div>`).join('')
+    :'<div class="hint">No links yet.</div>');
+}
+
+/* ---- connections graph (simple force sim) ---- */
+let graphAnim=null;
+function startGraph(){
+  cancelAnimationFrame(graphAnim);
+  const cv=document.getElementById('graph');
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth,H=520;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const P=state.papers;
+  if(!P.length){ ctx.fillStyle='#8b91a7'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Add papers to see the connection graph.',W/2,H/2); return; }
+  const links=computeLinks();
+  const nodes=P.map((p,i)=>({i,x:W/2+Math.cos(i/P.length*6.28)*Math.min(W,H)*.3+Math.random()*20,
+    y:H/2+Math.sin(i/P.length*6.28)*H*.3+Math.random()*20,vx:0,vy:0,
+    r:7+2*Math.min(6,(p.insights||[]).length+(p.gaps||[]).length)}));
+  let drag=null;
+  cv.onmousedown=e=>{ const m=pos(e); drag=nodes.find(n=>dist(n,m)<n.r+4)||null; if(drag) drag.fixed=true; };
+  cv.onmousemove=e=>{ if(drag){ const m=pos(e); drag.x=m.x; drag.y=m.y; } };
+  cv.onmouseup=e=>{ if(drag){ drag.fixed=false;} else { const m=pos(e); const n=nodes.find(n=>dist(n,m)<n.r+4); if(n) openPaper(n.i);} drag=null; };
+  function pos(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+  function tick(){
+    // repulsion
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j]; let dx=b.x-a.x,dy=b.y-a.y;
+      let d2=dx*dx+dy*dy||1; const f=2200/d2;
+      const d=Math.sqrt(d2); dx/=d; dy/=d;
+      a.vx-=dx*f; a.vy-=dy*f; b.vx+=dx*f; b.vy+=dy*f;
+    }
+    // springs
+    links.forEach(l=>{
+      const a=nodes[l.a],b=nodes[l.b];
+      const d=dist(a,b)||1, target=120-60*l.w, f=(d-target)*0.004*l.w*3;
+      const dx=(b.x-a.x)/d, dy=(b.y-a.y)/d;
+      a.vx+=dx*f*d; a.vy+=dy*f*d; b.vx-=dx*f*d; b.vy-=dy*f*d;
+    });
+    // center pull + integrate
+    nodes.forEach(n=>{
+      n.vx+=(W/2-n.x)*0.002; n.vy+=(H/2-n.y)*0.002;
+      if(!n.fixed){ n.x+=n.vx*=0.6; n.y+=n.vy*=0.6; }
+      n.x=Math.max(n.r,Math.min(W-n.r,n.x)); n.y=Math.max(n.r,Math.min(H-n.r,n.y));
+    });
+    draw();
+    graphAnim=requestAnimationFrame(tick);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    links.forEach(l=>{
+      const a=nodes[l.a],b=nodes[l.b];
+      ctx.strokeStyle='rgba(108,178,164,'+(0.25+l.w)+')';
+      ctx.lineWidth=Math.max(1,l.w*8);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    });
+    nodes.forEach(n=>{
+      ctx.fillStyle='#e8a35c';
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,6.28); ctx.fill();
+      ctx.fillStyle='#c9cdda'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+      const t=P[n.i].title;
+      ctx.fillText(t.length>34?t.slice(0,32)+'…':t,n.x,n.y-n.r-5);
+    });
+  }
+  tick();
+}
+
+/* ---- settings ---- */
+document.getElementById('saveSettings').onclick=()=>{
+  state.settings.apiKey=document.getElementById('apiKey').value.trim();
+  save(); alert('Saved.');
+};
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='papertrail-export.json'; a.click();
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const s=JSON.parse(await f.text());
+    if(!s.papers) throw new Error('not a PaperTrail export');
+    state=migrateState(s); save(); alert('Imported '+state.papers.length+' papers, '+state.context.length+' context notes and '+state.interactions.length+' interaction signals.'); renderLibrary();
+  }catch(err){ alert('Import failed: '+err.message); }
+};
+</script>
+</body>
+</html>
