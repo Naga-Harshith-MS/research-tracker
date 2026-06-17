@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#6cb2a4"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="560" fill="#0f1117"/>
+  <text x="40" y="48" font-family="Georgia, serif" font-size="22" fill="#e6e8ef">How it works — everything runs in your browser</text>
+
+  <!-- Browser UI box -->
+  <rect x="40" y="80" width="320" height="430" rx="10" fill="#171a23" stroke="#2a2f40"/>
+  <text x="60" y="112" font-size="15" fill="#e8a35c">Browser (single-file app)</text>
+
+  <g font-size="13" fill="#e6e8ef">
+    <rect x="60" y="130" width="280" height="44" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="74" y="157">Discover · Library · Connections</text>
+    <rect x="60" y="184" width="280" height="44" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="74" y="211">Knowledge · Dashboard</text>
+    <rect x="60" y="238" width="280" height="58" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="74" y="262">Learning profile</text><text x="74" y="282" font-size="11" fill="#8b91a7">TF-IDF weights from your insights/gaps</text>
+    <rect x="60" y="306" width="280" height="58" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="74" y="330">Figure clipper + annotator</text><text x="74" y="350" font-size="11" fill="#8b91a7">PDF.js render → drag-clip → draw</text>
+    <rect x="60" y="374" width="280" height="58" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="74" y="398">localStorage</text><text x="74" y="418" font-size="11" fill="#8b91a7">papers, notes, figures — your device only</text>
+  </g>
+
+  <!-- Scholarly APIs -->
+  <rect x="470" y="80" width="320" height="220" rx="10" fill="#171a23" stroke="#2a2f40"/>
+  <text x="490" y="112" font-size="15" fill="#9fd49b">Scholarly search APIs</text>
+  <g font-size="13" fill="#e6e8ef">
+    <rect x="490" y="128" width="130" height="40" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="504" y="153">Semantic Scholar</text>
+    <rect x="640" y="128" width="130" height="40" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="654" y="153">OpenAlex</text>
+    <rect x="490" y="178" width="130" height="40" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="504" y="203">Crossref</text>
+    <rect x="640" y="178" width="130" height="40" rx="6" fill="#1e2230" stroke="#2a2f40"/><text x="654" y="203">arXiv</text>
+  </g>
+  <rect x="490" y="232" width="280" height="48" rx="6" fill="#23201a" stroke="#4a4430"/>
+  <text x="504" y="255" font-size="13" fill="#d8cfa8">CORS relay (fallback)</text>
+  <text x="504" y="272" font-size="11" fill="#8b91a7">used only when a direct fetch is blocked</text>
+
+  <!-- OA PDFs -->
+  <rect x="470" y="320" width="320" height="80" rx="10" fill="#171a23" stroke="#2a2f40"/>
+  <text x="490" y="352" font-size="15" fill="#9fd49b">Open-access PDFs</text>
+  <text x="490" y="376" font-size="12" fill="#8b91a7">arXiv / OpenAlex best_oa_location → PDF.js</text>
+
+  <!-- Claude (optional) -->
+  <rect x="470" y="420" width="320" height="90" rx="10" fill="#171a23" stroke="#3a3550"/>
+  <text x="490" y="452" font-size="15" fill="#7aa2d8">Claude API (optional)</text>
+  <text x="490" y="476" font-size="12" fill="#8b91a7">claude-opus-4-8 · summaries + smart links</text>
+  <text x="490" y="496" font-size="12" fill="#8b91a7">falls back to extractive + TF-IDF if no key</text>
+
+  <!-- arrows -->
+  <g stroke="#6cb2a4" stroke-width="2" marker-end="url(#arr)">
+    <line x1="360" y1="155" x2="466" y2="150"/>
+    <line x1="360" y1="345" x2="466" y2="358"/>
+    <line x1="360" y1="255" x2="466" y2="460"/>
+  </g>
+  <g stroke="#6cb2a4" stroke-width="2" stroke-opacity="0.6" marker-end="url(#arr)">
+    <line x1="466" y1="170" x2="362" y2="165"/>
+    <line x1="466" y1="372" x2="362" y2="360"/>
+    <line x1="466" y1="470" x2="362" y2="270"/>
+  </g>
+
+  <text x="830" y="160" font-size="12" fill="#8b91a7">results →</text>
+  <text x="830" y="180" font-size="12" fill="#8b91a7">ranked by your profile</text>
+  <text x="830" y="362" font-size="12" fill="#8b91a7">pages → clip figures</text>
+  <text x="830" y="465" font-size="12" fill="#8b91a7">summary + connections</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11141d"/>
+      <stop offset="1" stop-color="#0c0e15"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.25" r="0.7">
+      <stop offset="0" stop-color="#e8a35c" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#e8a35c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#glow)"/>
+
+  <!-- decorative paper-graph -->
+  <g stroke="#6cb2a4" stroke-opacity="0.5">
+    <line x1="880" y1="90" x2="980" y2="150" stroke-width="2.5"/>
+    <line x1="980" y1="150" x2="900" y2="230" stroke-width="3.5"/>
+    <line x1="980" y1="150" x2="1080" y2="110" stroke-width="2"/>
+    <line x1="980" y1="150" x2="1090" y2="210" stroke-width="2"/>
+    <line x1="900" y1="230" x2="1010" y2="255" stroke-width="1.5"/>
+    <line x1="880" y1="90" x2="1080" y2="110" stroke-width="1.2" stroke-opacity="0.25"/>
+  </g>
+  <g>
+    <circle cx="880" cy="90"  r="12" fill="#e8a35c"/>
+    <circle cx="980" cy="150" r="20" fill="#e8a35c"/>
+    <circle cx="900" cy="230" r="15" fill="#e8a35c"/>
+    <circle cx="1080" cy="110" r="9"  fill="#e8a35c"/>
+    <circle cx="1090" cy="210" r="9"  fill="#e8a35c"/>
+    <circle cx="1010" cy="255" r="7"  fill="#e8a35c"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="80" y="150" font-size="74" fill="#e6e8ef">Scholar <tspan fill="#e8a35c" font-style="italic">Trail</tspan></text>
+  <text x="84" y="196" font-size="23" fill="#8b91a7" font-family="'Segoe UI', system-ui, sans-serif">Track papers · capture insights &amp; research gaps · the app learns as you write</text>
+
+  <!-- chips -->
+  <g font-family="'Segoe UI', system-ui, sans-serif" font-size="15">
+    <g><rect x="84"  y="232" rx="14" width="168" height="32" fill="#262b3c"/><text x="100" y="253" fill="#9fd49b">Semantic Scholar</text></g>
+    <g><rect x="264" y="232" rx="14" width="108" height="32" fill="#262b3c"/><text x="280" y="253" fill="#9fd49b">OpenAlex</text></g>
+    <g><rect x="384" y="232" rx="14" width="104" height="32" fill="#262b3c"/><text x="400" y="253" fill="#9fd49b">Crossref</text></g>
+    <g><rect x="500" y="232" rx="14" width="84"  height="32" fill="#262b3c"/><text x="516" y="253" fill="#9fd49b">arXiv</text></g>
+    <g><rect x="596" y="232" rx="14" width="150" height="32" fill="#262b3c"/><text x="612" y="253" fill="#7aa2d8">Claude summaries</text></g>
+  </g>
+</svg>

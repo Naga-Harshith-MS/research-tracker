@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="'Segoe UI', system-ui, sans-serif">
+  <rect width="1200" height="560" fill="#0f1117"/>
+  <rect x="16" y="16" width="1168" height="528" rx="8" fill="#171a23" stroke="#2a2f40"/>
+
+  <!-- edges: thickness ~ similarity -->
+  <g stroke="#6cb2a4">
+    <line x1="600" y1="280" x2="380" y2="170" stroke-width="6" stroke-opacity="0.85"/>
+    <line x1="600" y1="280" x2="430" y2="400" stroke-width="4" stroke-opacity="0.7"/>
+    <line x1="600" y1="280" x2="820" y2="190" stroke-width="5" stroke-opacity="0.8"/>
+    <line x1="600" y1="280" x2="800" y2="400" stroke-width="3" stroke-opacity="0.6"/>
+    <line x1="380" y1="170" x2="240" y2="300" stroke-width="2.5" stroke-opacity="0.5"/>
+    <line x1="820" y1="190" x2="960" y2="300" stroke-width="2.5" stroke-opacity="0.5"/>
+    <line x1="430" y1="400" x2="600" y2="470" stroke-width="2" stroke-opacity="0.45"/>
+    <line x1="800" y1="400" x2="600" y2="470" stroke-width="2" stroke-opacity="0.45"/>
+    <line x1="820" y1="190" x2="600" y2="280" stroke-width="1.5" stroke-opacity="0.3"/>
+  </g>
+
+  <!-- nodes: radius ~ #insights+gaps -->
+  <g fill="#e8a35c">
+    <circle cx="600" cy="280" r="26"/>
+    <circle cx="380" cy="170" r="18"/>
+    <circle cx="820" cy="190" r="20"/>
+    <circle cx="430" cy="400" r="15"/>
+    <circle cx="800" cy="400" r="14"/>
+    <circle cx="240" cy="300" r="11"/>
+    <circle cx="960" cy="300" r="11"/>
+    <circle cx="600" cy="470" r="10"/>
+  </g>
+  <g font-size="12" fill="#c9cdda" text-anchor="middle">
+    <text x="600" y="242">GNN traffic forecasting (survey)</text>
+    <text x="380" y="138">Graph WaveNet</text>
+    <text x="820" y="156">Spatio-temporal fusion GNN</text>
+    <text x="430" y="430">Diffusion conv. recurrent net</text>
+    <text x="800" y="430">Attention-based STGNN</text>
+    <text x="240" y="328">Adaptive graph learning</text>
+    <text x="960" y="328">Transfer across cities</text>
+    <text x="600" y="498">Uncertainty in forecasts</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#8b91a7">
+    <circle cx="44" cy="510" r="8" fill="#e8a35c"/>
+    <text x="60" y="514">node size = insights + gaps you wrote</text>
+    <line x1="360" y1="510" x2="400" y2="510" stroke="#6cb2a4" stroke-width="5"/>
+    <text x="410" y="514">line thickness = similarity strength</text>
+  </g>
+</svg>
